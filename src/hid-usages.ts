@@ -55,14 +55,14 @@ export const hid_usage_get_binding_labels = (usage: number): HidLabels => {
   const [page, id] = hid_usage_page_and_id_from_usage(usage);
   const labels = hid_usage_get_labels(page & 0xff, id);
   const modifiers = [
-    ["L Ctrl", "Left Control"],
-    ["L Shift", "Left Shift"],
-    ["L Alt", "Left Alt"],
-    ["L GUI", "Left GUI"],
-    ["R Ctrl", "Right Control"],
-    ["R Shift", "Right Shift"],
-    ["R Alt", "Right Alt"],
-    ["R GUI", "Right GUI"],
+    ["L Ctrl", "Left Control", "LC"],
+    ["L Shift", "Left Shift", "LS"],
+    ["L Alt", "Left Alt", "LA"],
+    ["L GUI", "Left GUI", "LG"],
+    ["R Ctrl", "Right Control", "RC"],
+    ["R Shift", "Right Shift", "RS"],
+    ["R Alt", "Right Alt", "RA"],
+    ["R GUI", "Right GUI", "RG"],
   ].filter((_, bit) => ((usage >>> 24) & (1 << bit)) !== 0);
   const withModifiers = (label: string | undefined, long = false) =>
     label
@@ -73,7 +73,10 @@ export const hid_usage_get_binding_labels = (usage: number): HidLabels => {
       : undefined;
 
   return {
-    short: withModifiers(labels.short || labels.med || labels.long),
+    short: [
+      ...modifiers.map((m) => m[2]),
+      (labels.short || labels.med || labels.long)?.replace(/^Keyboard /, ""),
+    ].filter(Boolean).join("+") || undefined,
     med: withModifiers(labels.med || labels.short || labels.long),
     long: withModifiers(labels.long || labels.med || labels.short, true),
   };

@@ -9,10 +9,11 @@ export const HidUsageLabel = ({ hid_usage }: HidUsageLabelProps) => {
 
   return (
     <span
-      className="@[10em]:before:content-[attr(data-long-content)] @[6em]:before:content-[attr(data-med-content)] before:content-[attr(aria-label)]"
-      aria-label={labels.short}
-      data-med-content={labels.med}
-      data-long-content={labels.long}
-    />
+      className="line-clamp-2 break-all text-xs leading-[14px]"
+      aria-label={labels.long}
+      title={labels.long}
+    >
+      {labels.short}
+    </span>
   );
 };

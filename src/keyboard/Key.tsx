@@ -54,15 +54,19 @@ export const Key = ({
       aria-label={label}
       aria-pressed={selected}
       title={label || header}
-      className={`group rounded-md relative flex justify-center items-center cursor-pointer border border-solid transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "bg-primary text-primary-content border-primary ring-2 ring-primary ring-offset-2 ring-offset-base-300" : "bg-base-100 text-base-content border-base-content/20 hover:bg-base-200 hover:border-primary"}`}
+      className={`group rounded-md relative flex flex-col p-0.5 cursor-pointer border border-solid transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "bg-primary text-primary-content border-primary ring-2 ring-primary ring-offset-2 ring-offset-base-300" : "bg-base-100 text-base-content border-base-content/20 hover:bg-base-200 hover:border-primary"}`}
       style={{
         width: `${pixelWidth}px`,
         height: `${pixelHeight}px`,
       }}
       onClick={onClick}
     >
-      <div className={`absolute text-xs ${selected ? "text-primary-content" : "text-base-content"} opacity-80 top-1 text-nowrap left-1/2 font-light -translate-x-1/2 text-center`}>{shortenHeader(header)}</div>
-      {children}
+      {shortenHeader(header) && (
+        <div className="w-full shrink-0 truncate text-[9px] leading-[10px] opacity-80 text-center">{shortenHeader(header)}</div>
+      )}
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden text-center">
+        {children}
+      </div>
     </button>
   );
 };
