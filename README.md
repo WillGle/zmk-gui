@@ -10,3 +10,7 @@ Desktop packaging and upstream release automation are not included.
 Local fork setup and scope: [FORK.md](FORK.md).
 
 Vercel hosting setup: [FORK.md — Vercel hosting](FORK.md#vercel-hosting).
+
+Documentation: [docs/README.md](docs/README.md).
+
+Current work and UI findings: [backlog](docs/backlog/README.md).
