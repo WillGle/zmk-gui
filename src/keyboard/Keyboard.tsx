@@ -407,11 +407,11 @@ export default function Keyboard() {
   }, [keymap, selectedLayerIndex]);
 
   return (
-    <div className="grid grid-cols-1 grid-rows-[auto_minmax(16em,1fr)_auto] md:grid-cols-[auto_1fr] md:grid-rows-[minmax(16em,1fr)_minmax(10em,auto)] overflow-auto bg-base-300 max-w-full min-w-0 min-h-0">
-      <div className="p-2 flex flex-wrap flex-row md:flex-col gap-2 bg-base-200 md:row-span-2">
-        {error && <p role="alert" className="p-3 bg-error text-error-content basis-full md:basis-auto md:max-w-xs">{error}</p>}
+    <div className="grid grid-cols-1 grid-rows-[7rem_minmax(14rem,3fr)_minmax(18rem,2fr)] md:grid-cols-[12rem_minmax(0,1fr)] md:grid-rows-[minmax(14rem,3fr)_minmax(18rem,2fr)] overflow-auto bg-base-300 max-w-full min-w-0 min-h-0">
+      <div className="p-2 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[2rem_minmax(0,1fr)] md:flex md:flex-col gap-2 bg-base-200 md:row-span-2 min-w-0 min-h-0 overflow-auto [overflow-wrap:anywhere]">
+        <p role={error ? "alert" : undefined} className="col-span-2 row-start-1 h-8 shrink-0 p-1 bg-base-200 overflow-auto text-sm [overflow-wrap:anywhere]">{error}</p>
         {layouts?.[selectedPhysicalLayoutIndex] && (
-          <div className="col-start-3 row-start-1 row-end-2">
+          <div className="col-start-1 row-start-2 min-w-0">
             <PhysicalLayoutPicker
               layouts={layouts}
               selectedPhysicalLayoutIndex={selectedPhysicalLayoutIndex}
@@ -421,7 +421,7 @@ export default function Keyboard() {
         )}
 
         {keymap && (
-          <div className="col-start-1 row-start-1 row-end-2">
+          <div className="col-start-2 row-start-2 min-w-0">
             <LayerPicker
               layers={keymap.layers}
               selectedLayerIndex={selectedLayerIndex}
@@ -437,47 +437,51 @@ export default function Keyboard() {
         )}
       </div>
       {layouts?.[selectedPhysicalLayoutIndex] && keymap && behaviors && (
-        <div className={`p-8 pt-14 col-start-1 row-start-2 md:col-start-2 md:row-start-1 grid relative min-w-0 overflow-auto ${keymapScale === "auto" ? "items-center justify-center" : "items-start justify-start"}`}>
-          <p className="absolute top-3 left-4 right-24 text-sm font-semibold">
-            Layer {selectedLayerIndex}: {keymap.layers[selectedLayerIndex]?.name || "Unnamed"}
-          </p>
-          <KeymapComp
-            keymap={keymap}
-            layout={layouts[selectedPhysicalLayoutIndex]}
-            behaviors={behaviors}
-            scale={keymapScale}
-            selectedLayerIndex={selectedLayerIndex}
-            selectedKeyPosition={selectedKeyPosition}
-            onKeyPositionClicked={setSelectedKeyPosition}
-          />
-          <select
-            aria-label="Keyboard zoom"
-            className="absolute top-2 right-2 h-8 rounded px-2"
-            value={keymapScale}
-            onChange={(e) => {
-              const value = deserializeLayoutZoom(e.target.value);
-              setKeymapScale(value);
-            }}
-          >
-            <option value="auto">Auto</option>
-            <option value={0.25}>25%</option>
-            <option value={0.5}>50%</option>
-            <option value={0.75}>75%</option>
-            <option value={1}>100%</option>
-            <option value={1.25}>125%</option>
-            <option value={1.5}>150%</option>
-            <option value={2}>200%</option>
-          </select>
+        <div className="col-start-1 row-start-2 md:col-start-2 md:row-start-1 grid grid-rows-[3rem_minmax(0,1fr)] min-w-0 min-h-0">
+          <div className="flex items-center justify-between gap-2 px-4 min-w-0">
+            <p className="truncate text-sm font-semibold" title={keymap.layers[selectedLayerIndex]?.name}>
+              Layer {selectedLayerIndex}: {keymap.layers[selectedLayerIndex]?.name || "Unnamed"}
+            </p>
+            <select
+              aria-label="Keyboard zoom"
+              className="h-8 shrink-0 rounded px-2"
+              value={keymapScale}
+              onChange={(e) => {
+                const value = deserializeLayoutZoom(e.target.value);
+                setKeymapScale(value);
+              }}
+            >
+              <option value="auto">Auto</option>
+              <option value={0.25}>25%</option>
+              <option value={0.5}>50%</option>
+              <option value={0.75}>75%</option>
+              <option value={1}>100%</option>
+              <option value={1.25}>125%</option>
+              <option value={1.5}>150%</option>
+              <option value={2}>200%</option>
+            </select>
+          </div>
+          <div data-keyboard-viewport className="p-4 flex items-start min-w-0 min-h-0 overflow-auto">
+            <KeymapComp
+              keymap={keymap}
+              layout={layouts[selectedPhysicalLayoutIndex]}
+              behaviors={behaviors}
+              scale={keymapScale}
+              selectedLayerIndex={selectedLayerIndex}
+              selectedKeyPosition={selectedKeyPosition}
+              onKeyPositionClicked={setSelectedKeyPosition}
+            />
+          </div>
         </div>
       )}
       {keymap && !selectedBinding && (
-        <div className="p-6 col-start-1 row-start-3 md:col-start-2 md:row-start-2 bg-base-200 text-center">
+        <div id="binding-editor" role="region" aria-label="Binding editor" className="p-6 col-start-1 row-start-3 md:col-start-2 md:row-start-2 bg-base-200 text-center min-w-0 min-h-0 overflow-auto [overflow-wrap:anywhere]">
           <p className="font-semibold">Select a key to edit its binding</p>
           <p className="mt-2 text-sm">Choose a key → find a binding → check the layer → Save</p>
         </div>
       )}
       {keymap && selectedBinding && (
-        <div className="p-4 col-start-1 row-start-3 md:col-start-2 md:row-start-2 bg-base-200 overflow-auto">
+        <div id="binding-editor" role="region" aria-label="Binding editor" className="p-4 col-start-1 row-start-3 md:col-start-2 md:row-start-2 bg-base-200 min-w-0 min-h-0 overflow-auto [overflow-wrap:anywhere]">
           <p className="mb-2 text-lg font-semibold">
             Key {(selectedKeyPosition ?? 0) + 1} · Layer {selectedLayerIndex}: {keymap.layers[selectedLayerIndex]?.name || "Unnamed"}
           </p>

@@ -172,7 +172,7 @@ export const LayerPicker = ({
   );
 
   return (
-    <div className="flex flex-col min-w-40">
+    <div className="flex flex-col min-w-0 md:min-w-40">
       <div className="grid grid-cols-[1fr_auto_auto_auto] items-center">
         <Label className="after:content-[':'] text-sm">Layers</Label>
         {onLayerNameChanged && layer_items[selectedLayerIndex] && (
@@ -226,7 +226,7 @@ export const LayerPicker = ({
             ? [layer_items[selectedLayerIndex].id]
             : []
         }
-        className="ml-2 flex flex-wrap md:block gap-2 items-center justify-center cursor-pointer"
+        className="ml-2 flex flex-nowrap overflow-x-auto md:overflow-visible md:block gap-2 items-center cursor-pointer"
         onSelectionChange={selectionChanged}
         dragAndDropHooks={dragAndDropHooks}
         {...props}
@@ -234,9 +234,9 @@ export const LayerPicker = ({
         {(layer_item) => (
           <ListBoxItem
             textValue={layer_item.name}
-            className="p-2 min-h-10 b-1 my-1 rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent group grid grid-cols-[1fr_auto] items-center aria-selected:bg-primary aria-selected:text-primary-content border rounded border-transparent border-solid hover:bg-base-300"
+            className="p-2 min-h-10 min-w-0 shrink-0 max-w-48 md:max-w-none b-1 my-1 rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent group grid grid-cols-[minmax(0,1fr)_auto] items-center aria-selected:bg-primary aria-selected:text-primary-content border rounded border-transparent border-solid hover:bg-base-300"
           >
-            <span><span className="mr-2 opacity-70">{layer_item.index}</span>{layer_item.name}</span>
+            <span className="truncate" title={layer_item.name}><span className="mr-2 opacity-70">{layer_item.index}</span>{layer_item.name}</span>
           </ListBoxItem>
         )}
       </ListBox>

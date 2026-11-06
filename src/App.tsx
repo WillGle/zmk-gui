@@ -210,7 +210,7 @@ function App() {
           <ConnectModal open={!conn.conn} transports={TRANSPORTS} onTransportCreated={onConnect} error={error} connecting={connecting} />
           <AboutModal open={showAbout} onClose={() => setShowAbout(false)} />
           <LicenseNoticeModal open={showLicenseNotice} onClose={() => setShowLicenseNotice(false)} />
-          <div className={`bg-base-100 text-base-content h-full max-h-[100vh] w-full max-w-[100vw] inline-grid grid-cols-[auto] ${error && conn.conn ? "grid-rows-[auto_auto_1fr_auto]" : "grid-rows-[auto_1fr_auto]"} overflow-hidden`}>
+          <div className="bg-base-100 text-base-content h-full max-h-[100vh] w-full max-w-[100vw] grid grid-cols-[minmax(0,1fr)] grid-rows-[7rem_3rem_minmax(0,1fr)_3.5rem] md:grid-rows-[3.5rem_3rem_minmax(0,1fr)_2rem] overflow-hidden">
             <AppHeader
               connectedDeviceLabel={connectedDeviceName}
               canUndo={canUndo && !pending}
@@ -223,7 +223,9 @@ function App() {
               onDisconnect={disconnect}
               onResetSettings={resetSettings}
             />
-            {error && conn.conn && <div role="alert" className="p-3 bg-base-200">{error}</div>}
+            <div role={error && conn.conn ? "alert" : undefined} className="px-3 py-1 bg-base-200 text-sm overflow-auto [overflow-wrap:anywhere]">
+              {conn.conn && error}
+            </div>
             <fieldset disabled={pending > 0} className="grid min-w-0 min-h-0 border-0 p-0 m-0">
               <Keyboard />
             </fieldset>

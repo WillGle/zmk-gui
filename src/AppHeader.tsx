@@ -92,7 +92,7 @@ export const AppHeader = ({
   };
 
   return (
-    <header className="top-0 left-0 right-0 flex items-center justify-between min-h-14 max-w-full gap-2 flex-wrap">
+    <header className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[3rem_minmax(0,1fr)] md:flex md:items-center gap-2 min-w-0 max-w-full">
       <div className="flex px-3 items-center gap-1">
         <img src="/zmk.svg" alt="ZMK Logo" className="h-8 rounded" />
         <p>Curve E</p>
@@ -126,7 +126,7 @@ export const AppHeader = ({
       </GenericModal>
       <MenuTrigger>
         <Button
-          className="text-center rac-disabled:opacity-0 hover:bg-base-300 transition-all duration-100 p-1 pl-2 rounded-lg"
+          className="min-w-0 truncate text-center rac-disabled:opacity-0 hover:bg-base-300 transition-all duration-100 p-1 pl-2 rounded-lg"
           isDisabled={!connectedDeviceLabel}
         >
           {connectedDeviceLabel}
@@ -150,8 +150,8 @@ export const AppHeader = ({
           </Menu>
         </Popover>
       </MenuTrigger>
-      <div className="flex justify-end items-center flex-wrap gap-2 px-2">
-        <span role="status" aria-live="polite" className="text-sm">
+      <div className="col-span-2 flex md:flex-1 min-w-0 justify-end items-center gap-2 px-2">
+        <span role="status" aria-live="polite" className="flex-1 min-w-0 max-h-10 overflow-auto text-sm leading-4 [overflow-wrap:anywhere]">
           {!connectionState.conn ? "Disconnected" : saveStatus === "saving" ? "Saving…" : saveStatus === "error" ? "Save failed. Try again." : unsaved ? "Unsaved changes" : saveStatus === "saved" ? "Saved successfully" : unsaved === false ? "All changes saved" : "Reading save status…"}
         </span>
         {onUndo && (

@@ -77,6 +77,24 @@ export const PhysicalLayout = ({
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
+  // Include rotated corners so every key, including negative coordinates, fits.
+  const corners = positions.flatMap((p) => {
+    const angle = ((p.r ?? 0) * Math.PI) / 180;
+    const rx = p.rx ?? p.x;
+    const ry = p.ry ?? p.y;
+    return [[p.x, p.y], [p.x + p.width, p.y],
+      [p.x, p.y + p.height], [p.x + p.width, p.y + p.height]]
+      .map(([x, y]) => ({
+        x: rx + (x - rx) * Math.cos(angle) - (y - ry) * Math.sin(angle),
+        y: ry + (x - rx) * Math.sin(angle) + (y - ry) * Math.cos(angle),
+      }));
+  });
+  const left = Math.min(0, ...corners.map((p) => p.x));
+  const top = Math.min(0, ...corners.map((p) => p.y));
+  const width = (Math.max(0, ...corners.map((p) => p.x)) - left) * oneU;
+  const height = (Math.max(0, ...corners.map((p) => p.y)) - top) * oneU;
+  const gutter = 8; // Scale the focus/selection gutter along with the keys.
+
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
@@ -86,12 +104,14 @@ export const PhysicalLayout = ({
 
     const calculateScale = () => {
       if (props.zoom === "auto") {
-        const padding = Math.min(window.innerWidth, window.innerHeight) * 0.05; // Padding when in auto mode
+        const padding = getComputedStyle(parent);
+        const availableWidth = parent.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight);
+        const availableHeight = parent.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
         const newScale = Math.min(
-          parent.clientWidth / (element.clientWidth + 2 * padding),
-          parent.clientHeight / (element.clientHeight + 2 * padding),
+          availableWidth / (width + 2 * gutter),
+          availableHeight / (height + 2 * gutter),
         );
-        setScale(newScale);
+        setScale(Math.max(0, newScale));
       } else {
         setScale(props.zoom || 1);
       }
@@ -103,24 +123,19 @@ export const PhysicalLayout = ({
       calculateScale();
     });
 
-    resizeObserver.observe(element);
     resizeObserver.observe(parent);
 
     return () => {
       resizeObserver.disconnect();
     };
-  }, [props.zoom]);
-
-  // TODO: Add a bit of padding for rotation when supported
-  const rightMost = positions
-    .map((k) => k.x + k.width)
-    .reduce((a, b) => Math.max(a, b), 0);
-  const bottomMost = positions
-    .map((k) => k.y + k.height)
-    .reduce((a, b) => Math.max(a, b), 0);
+  }, [props.zoom, width, height]);
 
   const positionItems = positions.map((p, idx) => (
-    <div key={p.id} className="absolute focus-within:z-10" style={scalePosition(p, oneU)}>
+    <div key={p.id} className="absolute focus-within:z-10" style={{
+      ...scalePosition(p, oneU),
+      left: (p.x - left) * oneU,
+      top: (p.y - top) * oneU,
+    }}>
       <Key
         {...p}
         label={p.label || `Key ${idx + 1}: ${p.header || "Unknown"}`}
@@ -133,18 +148,25 @@ export const PhysicalLayout = ({
 
   return (
     <div
-      className="relative"
+      className="relative shrink-0 overflow-clip"
       style={{
-        height: bottomMost * oneU + "px",
-        width: rightMost * oneU + "px",
-        transform: `scale(${scale})`,
-        transformOrigin: typeof props.zoom === "number" ? "top left" : undefined,
-        transformStyle: "preserve-3d",
+        height: (height + 2 * gutter) * scale,
+        width: (width + 2 * gutter) * scale,
+        margin: props.zoom === "auto" ? "auto" : undefined,
       }}
       ref={ref}
-      {...props}
     >
-      {positionItems}
+      <div className="absolute" style={{
+        left: gutter * scale,
+        top: gutter * scale,
+        width,
+        height,
+        transform: `scale(${scale})`,
+        transformOrigin: "top left",
+        transformStyle: "preserve-3d",
+      }}>
+        {positionItems}
+      </div>
     </div>
   );
 };
