@@ -127,7 +127,7 @@ export const BehaviorBindingPicker = ({
     <div
       className={`flex min-w-0 flex-col gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-4 ${
         hasParameters
-          ? "lg:grid-cols-[minmax(0,36rem)_minmax(0,38rem)] lg:justify-center"
+          ? "lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]"
           : "lg:grid-cols-[minmax(0,36rem)] lg:justify-center"
       }`}
     >
