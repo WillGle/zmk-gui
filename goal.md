@@ -95,6 +95,8 @@ INIT ──► PLAN ──► EXECUTE ──► VERIFY ──► REPORT ──�
 Áp dụng cho mọi goal trong repo này trừ khi goal khai báo khác:
 
 - Chỉ làm trên branch `main`; không tạo branch/worktree riêng.
+- QMK/VIA/Vial đã được park (tháo khỏi app ở commit `5086cf3`, code còn
+  trong git history): không phát triển tiếp nếu goal không yêu cầu tường minh.
 - Commit atomic theo từng mối quan tâm, message dạng
   `feat(scope): ...` / `fix(scope): ...`.
 - Không thêm dependency mới, không thêm test duy trì dài hạn nếu goal
