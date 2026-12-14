@@ -31,7 +31,7 @@ export const KeymapFileSection = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="shrink-0 space-y-2 border-t border-base-content/10 pt-3">
+    <div className="shrink-0 space-y-2 rounded-xl border border-base-content/10 bg-base-100 p-3 shadow-sm">
       <div className="min-w-0">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-base-content/55">
           Save + Load

@@ -920,6 +920,14 @@ export default function Keyboard({ onError }: KeyboardProps) {
               onPhysicalLayoutClicked={doSelectPhysicalLayout}
             />
           </div>
+          <KeymapFileSection
+            disabled={fileAction !== "idle"}
+            status={fileStatus}
+            onExport={exportKeymap}
+            onImportFile={(file) => {
+              void importFile(file);
+            }}
+          />
           <LayerPicker
             layers={keymap.layers}
             selectedLayerIndex={selectedLayerIndex}
@@ -930,14 +938,6 @@ export default function Keyboard({ onError }: KeyboardProps) {
             onAddClicked={addLayer}
             onRemoveClicked={removeLayer}
             onLayerNameChanged={changeLayerName}
-          />
-          <KeymapFileSection
-            disabled={fileAction !== "idle"}
-            status={fileStatus}
-            onExport={exportKeymap}
-            onImportFile={(file) => {
-              void importFile(file);
-            }}
           />
         </div>
       </aside>
