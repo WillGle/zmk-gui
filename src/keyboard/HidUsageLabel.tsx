@@ -10,7 +10,7 @@ export const HidUsageLabel = ({ hid_usage, fontSize = 10 }: HidUsageLabelProps) 
 
   return (
     <span
-      className="break-words"
+      className="break-normal"
       style={{ fontSize: `${fontSize}px`, lineHeight: 1.15 }}
       aria-label={labels.long}
       title={labels.long}

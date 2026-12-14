@@ -20,9 +20,11 @@ export const fitTextFontSize = (
     halfSize--
   ) {
     const fontSize = halfSize / 2;
+    // 0.64 is a conservative average glyph width for Inter at these
+    // sizes; going lower let long words overflow and break mid-word.
     const charsPerLine = Math.max(
       1,
-      Math.floor(availableWidth / (fontSize * 0.56))
+      Math.floor(availableWidth / (fontSize * 0.64))
     );
     if (words.some((word) => word.length > charsPerLine)) continue;
 

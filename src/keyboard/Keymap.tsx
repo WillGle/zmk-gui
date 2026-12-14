@@ -72,7 +72,7 @@ export const Keymap = ({
         />
       ) : summary.detail ? (
         <span
-          className="break-words"
+          className="break-normal"
           style={{
             fontSize: `${detailFontSize(summary.detail)}px`,
             lineHeight: 1.15,

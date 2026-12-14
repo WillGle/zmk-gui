@@ -60,7 +60,7 @@ export const Key = ({
     >
       {headerLabel && (
         <div
-          className="line-clamp-2 w-full shrink-0 break-words px-0.5 text-center font-medium opacity-90"
+          className="line-clamp-2 w-full shrink-0 break-normal px-0.5 text-center font-medium opacity-90"
           style={{ fontSize: `${headerFontSize}px`, lineHeight: 1.15 }}
         >
           {headerLabel}
