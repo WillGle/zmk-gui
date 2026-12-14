@@ -54,6 +54,7 @@ Former file: `docs/SRS/srs.log`. One line per record.
 2026-11-06 | SPRINT-001 / S01-VERIFY | All five tasks complete locally; 1110 main assertions, 65 extra checks and six ring cases; lint/build/Storybook passed; review correction verified | history.md#sprint-001--execution-and-combined-verification-note-02
 2026-12-15 | DOCS-002 | Docs flattened, history moved to docs/history.md, current pages rewritten in plain English; link/anchor check, lint and build passed; documentation verified only | history.md#docs-002--execution-note-01-2026-12-15
 2026-12-15 | CLEAN-001 | File audit: no dead tracked files; deleted stale setup logs and dist/ output; lint/build/link checks passed | history.md#clean-001--note-01
+2026-12-15 | DEPS-001 | Fixed 17 audit vulnerabilities (audit fix, @typescript-eslint 8.76, scoped glob overrides); audit/lint/build/Storybook pass locally; remote CI pending push | history.md#deps-001--note-01
 ```
 
 ## Sprint 001 book
@@ -1110,3 +1111,46 @@ Former file: `docs/backlog/notes/2026-12-15-DOCS-002-01.md`.
   of scope (file cleanup only).
 - Follow-up: None. Rename the package in `package.json` only as its
   own task with a lockfile update.
+
+## DEPS-001 — note 01
+
+- Date / status: 2026-12-15 / Done — source and build checks
+- Intent and authorization: User chose the thorough fix after the
+  GitHub Actions check: CI `web-build` fails at `npm audit
+  --audit-level=low` (17 vulnerabilities: 15 moderate, 1 high,
+  1 critical, local audit 2026-12-15). Fix the findings; do not lower
+  the audit gate.
+- Requirement / backlog: New item `DEPS-001` in [backlog](backlog.md).
+  Acceptance: `npm audit --audit-level=low` passes; `npm run lint`,
+  `npm run build`, and Storybook build pass; `npm ci` installs cleanly
+  from the updated lockfile. Prefer non-breaking updates in existing
+  ranges, then targeted `overrides` with a reason (precedent: the
+  `uuid` override). Avoid major upgrades unless no smaller fix works.
+- Files changed / inherited dirty state: `package.json` and
+  `package-lock.json` are clean at HEAD. Uncommitted DOCS-002 and
+  CLEAN-001 documentation changes sit in the working tree and stay.
+- Decision and reason: Three steps. (1) `npm audit fix` with no
+  breaking changes: 17 vulnerabilities down to 14 moderate (fixed the
+  critical `cross-spawn` and high `ws` chains). (2) Upgraded the
+  dev-only `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin`
+  7.x to `^8.76.0`, the fixed line audit recommends for the
+  `minimatch` chain; ESLint stays on 8.57 with the legacy config and
+  lint passes unchanged. (3) Added scoped `overrides` for `glob`
+  `^14.0.9` under `@joshwooding/vite-plugin-react-docgen-typescript`
+  (Storybook docgen; it uses `globSync`, still present in glob 14)
+  and under `rimraf@3` (ESLint 8 cache chain). No Storybook or ESLint
+  major upgrade was needed. Known dormant risk: `rimraf@3` calls the
+  old callback glob form, which modern glob dropped; the lint command
+  runs without `--cache`, so that path is never taken here. Revisit
+  with an ESLint 9 migration if ESLint cache is ever enabled.
+- Checks: clean `npm ci --no-audit` from the new lockfile;
+  `npm audit --audit-level=low` exits 0 with 0 vulnerabilities;
+  `npm run lint` exits 0; `npm run build` passes (existing chunk-size
+  warning only); Storybook build passes with output to a temp folder
+  (this exercises the overridden docgen `glob`); Markdown link check
+  and `git diff --check` on the final tree.
+- Limits: local checks only until pushed. Remote Actions proof needs
+  a push and a new run, then the Dependabot PR can be merged and its
+  checks re-run. No device or deployment claim.
+- Follow-up: Push these changes, confirm `web-build` is green on
+  `main`, then merge Dependabot PR #1 and confirm its checks pass.
