@@ -143,8 +143,8 @@ export const HidUsagePicker = ({
   const selectedUsage = value ? mask_mods(value) : undefined;
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:gap-3">
+      <div className="flex min-w-0 flex-col gap-1.5 lg:flex-1">
         <label htmlFor={searchId} className="text-sm font-medium">
           {fieldLabel}
         </label>
@@ -196,7 +196,7 @@ export const HidUsagePicker = ({
           </div>
         )}
 
-        <div className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-1.5 overflow-y-auto rounded-xl border border-base-content/10 bg-base-200/60 p-2">
+        <div className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1.5 overflow-y-auto rounded-xl border border-base-content/10 bg-base-200/60 p-2 lg:max-h-[30rem]">
           {activeUsages.length === 0 ? (
             <p className="col-span-full py-6 text-center text-sm text-base-content/55">
               No keys match “{query.trim()}”.
@@ -236,7 +236,7 @@ export const HidUsagePicker = ({
 
       <CheckboxGroup
         aria-label="Implicit Modifiers"
-        className="flex min-w-0 flex-col gap-1.5"
+        className="flex min-w-0 flex-col gap-1.5 lg:w-40 lg:shrink-0"
         value={mods}
         onChange={modifiersChanged}
       >
@@ -244,7 +244,7 @@ export const HidUsagePicker = ({
           Modifiers{" "}
           <span className="font-normal text-base-content/55">(optional)</span>
         </Label>
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-1">
           {all_mods.map((m) => (
             <Checkbox
               key={m}
