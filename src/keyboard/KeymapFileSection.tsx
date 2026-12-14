@@ -14,7 +14,7 @@ export interface KeymapFileSectionProps {
 }
 
 const actionButtonStyles =
-  "flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-base-content/15 bg-base-100 px-2 py-2 text-xs font-medium transition enabled:hover:border-primary enabled:hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
+  "flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-base-content/15 bg-base-100 px-3 py-2.5 text-sm font-medium transition enabled:hover:border-primary enabled:hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
 
 const toneStyles: Record<KeymapFileStatus["tone"], string> = {
   neutral: "text-base-content/55",
@@ -36,12 +36,9 @@ export const KeymapFileSection = ({
         <h3 className="text-xs font-semibold uppercase tracking-wide text-base-content/55">
           Save + Load
         </h3>
-        <p className="truncate text-xs text-base-content/50">
-          Back up or restore this keymap as JSON.
-        </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-col gap-2">
         <button
           type="button"
           className={actionButtonStyles}
@@ -49,7 +46,7 @@ export const KeymapFileSection = ({
           title="Download this keymap as a JSON file"
           onClick={onExport}
         >
-          <Download className="size-3.5 shrink-0" aria-hidden="true" />
+          <Download className="size-4 shrink-0" aria-hidden="true" />
           Save file
         </button>
         <button
@@ -59,7 +56,7 @@ export const KeymapFileSection = ({
           title="Load a keymap from a JSON file"
           onClick={() => inputRef.current?.click()}
         >
-          <Upload className="size-3.5 shrink-0" aria-hidden="true" />
+          <Upload className="size-4 shrink-0" aria-hidden="true" />
           Load file
         </button>
       </div>
