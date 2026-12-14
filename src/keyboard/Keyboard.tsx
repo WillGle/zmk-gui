@@ -849,13 +849,13 @@ export default function Keyboard({ onError }: KeyboardProps) {
     return collapsed ? "hidden" : "hidden lg:flex";
   };
   // Desktop layout: layers panel full height on the left, keyboard on top
-  // of the remaining column, binding inspector fixed-size underneath it.
+  // of the remaining column, binding inspector filling the bottom half.
   const gridColumns = layersCollapsed
     ? "lg:grid-cols-[minmax(0,1fr)]"
     : "lg:grid-cols-[16rem_minmax(0,1fr)]";
   const gridRows = bindingCollapsed
     ? "lg:grid-rows-[minmax(0,1fr)]"
-    : "lg:grid-rows-[minmax(0,1fr)_18rem]";
+    : "lg:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]";
   const centerColumn = layersCollapsed ? "lg:col-start-1" : "lg:col-start-2";
   const layersPlacement = bindingCollapsed
     ? "lg:col-start-1 lg:row-start-1"
