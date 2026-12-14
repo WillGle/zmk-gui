@@ -1,24 +1,11 @@
-import {
-  Button,
-  Checkbox,
-  CheckboxGroup,
-  Collection,
-  ComboBox,
-  Header,
-  Input,
-  Key,
-  Label,
-  ListBox,
-  ListBoxItem,
-  Popover,
-  Section,
-} from "react-aria-components";
+import { Checkbox, CheckboxGroup, Label } from "react-aria-components";
 import {
   hid_usage_from_page_and_id,
+  hid_usage_get_binding_labels,
   hid_usage_page_get_ids,
 } from "../hid-usages";
 import { useCallback, useId, useMemo, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { X } from "lucide-react";
 
 export interface HidUsagePage {
   id: number;
@@ -33,58 +20,32 @@ export interface HidUsagePickerProps {
   onValueChanged: (value?: number) => void;
 }
 
-type UsageSectionProps = HidUsagePage & { query: string };
-
-const UsageSection = ({ id, min, max, query }: UsageSectionProps) => {
-  const info = useMemo(() => hid_usage_page_get_ids(id), [id]);
-
-  const usages = useMemo(() => {
-    let usages = info?.UsageIds || [];
-    if (max || min) {
-      usages = usages.filter(
-        (i) =>
-          (i.Id <= (max || Number.MAX_SAFE_INTEGER) && i.Id >= (min || 0)) ||
-          (id === 7 && i.Id >= 0xe0 && i.Id <= 0xe7)
-      );
-    }
-
-    return usages.filter((usage) =>
-      usage.Name.toLowerCase().includes(query.trim().toLowerCase())
+const usagesForPage = (page: HidUsagePage, query: string) => {
+  const info = hid_usage_page_get_ids(page.id);
+  let usages = info?.UsageIds || [];
+  if (page.max || page.min) {
+    usages = usages.filter(
+      (i) =>
+        (i.Id <= (page.max || Number.MAX_SAFE_INTEGER) &&
+          i.Id >= (page.min || 0)) ||
+        (page.id === 7 && i.Id >= 0xe0 && i.Id <= 0xe7)
     );
-  }, [id, min, max, info, query]);
-
-  if (usages.length === 0) {
-    return null;
   }
+  const normalizedQuery = query.trim().toLowerCase();
+  return {
+    info,
+    usages: normalizedQuery
+      ? usages.filter((usage) =>
+          usage.Name.toLowerCase().includes(normalizedQuery)
+        )
+      : usages,
+  };
+};
 
-  return (
-    <Section id={id}>
-      <Header className="sticky top-0 z-10 bg-base-100 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-base-content/50">
-        {info?.Name}
-      </Header>
-      <Collection items={usages}>
-        {(i) => (
-          <ListBoxItem
-            textValue={i.Name}
-            className="relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none rac-hover:bg-base-200 rac-focus:bg-base-200 rac-selected:bg-primary/15 rac-selected:font-medium rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"
-            id={hid_usage_from_page_and_id(id, i.Id)}
-          >
-            {({ isSelected }) => (
-              <>
-                <Check
-                  className={`size-3.5 shrink-0 text-primary ${
-                    isSelected ? "opacity-100" : "opacity-0"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className="truncate">{i.Name}</span>
-              </>
-            )}
-          </ListBoxItem>
-        )}
-      </Collection>
-    </Section>
-  );
+const pageTabLabel = (page: HidUsagePage) => {
+  if (page.id === 7) return "Keyboard";
+  if (page.id === 12) return "Media";
+  return hid_usage_page_get_ids(page.id)?.Name ?? `Page ${page.id}`;
 };
 
 enum Mods {
@@ -134,8 +95,9 @@ export const HidUsagePicker = ({
   usagePages,
   onValueChanged,
 }: HidUsagePickerProps) => {
-  const labelId = useId();
+  const searchId = useId();
   const [query, setQuery] = useState("");
+  const [activePageId, setActivePageId] = useState(usagePages[0]?.id ?? 7);
   const fieldLabel = label || "Key or media";
   const mods = useMemo(() => {
     const flags = value ? value >> 24 : 0;
@@ -144,14 +106,9 @@ export const HidUsagePicker = ({
   }, [value]);
 
   const selectionChanged = useCallback(
-    (e: Key | null) => {
-      let value = typeof e == "number" ? e : undefined;
-      if (value !== undefined) {
-        const mod_flags = mods_to_flags(mods.map((m) => parseInt(m)));
-        value = value | (mod_flags << 24);
-      }
-
-      onValueChanged(value);
+    (usage: number) => {
+      const mod_flags = mods_to_flags(mods.map((m) => parseInt(m)));
+      onValueChanged(usage | (mod_flags << 24));
     },
     [onValueChanged, mods]
   );
@@ -169,47 +126,111 @@ export const HidUsagePicker = ({
     [value, onValueChanged]
   );
 
+  const activePage =
+    usagePages.find((page) => page.id === activePageId) ?? usagePages[0];
+  const activeUsages = useMemo(
+    () => (activePage ? usagesForPage(activePage, query).usages : []),
+    [activePage, query]
+  );
+  const pageCounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const page of usagePages) {
+      counts.set(page.id, usagesForPage(page, query).usages.length);
+    }
+    return counts;
+  }, [usagePages, query]);
+
+  const selectedUsage = value ? mask_mods(value) : undefined;
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-w-0 flex-col gap-1.5">
-        <Label id={labelId} className="text-sm font-medium">
+        <label htmlFor={searchId} className="text-sm font-medium">
           {fieldLabel}
-        </Label>
-        <ComboBox
-          selectedKey={value ? mask_mods(value) : null}
-          onSelectionChange={selectionChanged}
-          aria-labelledby={labelId}
-          onInputChange={setQuery}
-          onOpenChange={(open) => {
-            if (!open) setQuery("");
-          }}
-        >
-          <div className="flex min-w-0">
-            <Input
-              placeholder="Search keys or media…"
-              className="h-10 min-w-0 w-full rounded-l-lg border border-base-content/15 bg-base-200 px-3 text-sm placeholder:text-base-content/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            />
-            <Button
-              aria-label="Show keys and media"
-              className="flex size-10 shrink-0 items-center justify-center rounded-r-lg border border-l-0 border-base-content/15 bg-primary text-primary-content rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"
+        </label>
+        <div className="relative">
+          <input
+            id={searchId}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search keys or media…"
+            className="h-10 w-full min-w-0 rounded-lg border border-base-content/15 bg-base-200 px-3 pr-9 text-sm placeholder:text-base-content/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQuery("")}
+              className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-base-content/50 transition hover:text-base-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
-              <ChevronDown className="size-4" aria-hidden="true" />
-            </Button>
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {usagePages.length > 1 && (
+          <div
+            role="tablist"
+            aria-label="Key categories"
+            className="mt-1 flex gap-1"
+          >
+            {usagePages.map((page) => {
+              const active = page.id === activePage?.id;
+              return (
+                <button
+                  key={page.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActivePageId(page.id)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                    active
+                      ? "bg-primary text-primary-content"
+                      : "bg-base-content/10 text-base-content/60 hover:text-base-content"
+                  }`}
+                >
+                  {pageTabLabel(page)} ({pageCounts.get(page.id) ?? 0})
+                </button>
+              );
+            })}
           </div>
-          <Popover className="max-h-72 w-[var(--trigger-width)] max-w-[calc(100vw-2rem)] overflow-auto rounded-xl border border-base-content/10 bg-base-100 text-base-content shadow-xl">
-            <ListBox
-              items={usagePages}
-              className="block max-h-64 min-h-[unset] overflow-auto p-1"
-              selectionMode="single"
-            >
-              {({ id, min, max }) => (
-                <UsageSection id={id} min={min} max={max} query={query} />
-              )}
-            </ListBox>
-          </Popover>
-        </ComboBox>
+        )}
+
+        <div className="grid max-h-72 grid-cols-4 gap-1.5 overflow-y-auto rounded-xl border border-base-content/10 bg-base-200/60 p-2">
+          {activeUsages.length === 0 ? (
+            <p className="col-span-full py-6 text-center text-sm text-base-content/55">
+              No keys match “{query.trim()}”.
+            </p>
+          ) : (
+            activeUsages.map((usage) => {
+              const usageValue = hid_usage_from_page_and_id(
+                activePage.id,
+                usage.Id
+              );
+              const selected = selectedUsage === usageValue;
+              const shortLabel =
+                hid_usage_get_binding_labels(usageValue).short || usage.Name;
+              return (
+                <button
+                  key={usage.Id}
+                  type="button"
+                  aria-pressed={selected}
+                  title={usage.Name}
+                  onClick={() => selectionChanged(usageValue)}
+                  className={`flex min-h-11 min-w-0 items-center justify-center rounded-lg border px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                    selected
+                      ? "border-primary bg-primary text-primary-content"
+                      : "border-base-content/10 bg-base-100 text-base-content/75 hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  <span className="min-w-0 break-words">{shortLabel}</span>
+                </button>
+              );
+            })
+          )}
+        </div>
         <p className="text-xs leading-5 text-base-content/55">
-          Type a key or media name to search.
+          Search or tap a tile to choose a key.
         </p>
       </div>
 
@@ -228,7 +249,7 @@ export const HidUsagePicker = ({
             <Checkbox
               key={m}
               value={m.toLocaleString()}
-              className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-base-content/15 bg-base-200 px-2 text-xs hover:border-primary rac-selected:border-primary rac-selected:bg-primary rac-selected:text-primary-content rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-offset-2 rac-focus-visible:outline-accent"
+              className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-base-content/15 bg-base-200 px-2 text-xs hover:border-primary rac-selected:border-primary rac-selected:bg-primary rac-selected:text-primary-content rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"
             >
               {({ isSelected }) => (
                 <>
