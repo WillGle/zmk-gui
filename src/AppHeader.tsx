@@ -191,7 +191,7 @@ export const AppHeader = ({
         : "text-base-content/60";
 
   return (
-    <header className="grid h-28 shrink-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[3.5rem_3.5rem] items-center gap-x-2 border-b border-base-content/10 bg-base-100 px-2 sm:px-3 lg:flex lg:h-14 lg:gap-3 lg:px-4">
+    <header className="grid h-[5.5rem] shrink-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[2.75rem_2.75rem] items-center gap-x-2 border-b border-base-content/10 bg-base-100 px-2 sm:px-3 lg:flex lg:h-10 lg:gap-3 lg:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <img
           src="/zmk.svg"
@@ -242,7 +242,7 @@ export const AppHeader = ({
         </Popover>
       </MenuTrigger>
 
-      <div className="col-span-2 flex h-14 min-w-0 items-center justify-end gap-1.5 sm:gap-2 lg:col-auto lg:h-full lg:flex-1">
+      <div className="col-span-2 flex h-11 min-w-0 items-center justify-end gap-1.5 sm:gap-2 lg:col-auto lg:h-full lg:flex-1">
         <span
           role="status"
           aria-live="polite"
