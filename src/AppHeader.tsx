@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Tooltip } from "./misc/Tooltip";
 import { ConfirmDialog } from "./misc/ConfirmDialog";
+import { ThemePicker } from "./theme/ThemePicker";
 
 export interface AppHeaderProps {
   connectedDeviceLabel?: string;
@@ -209,6 +210,8 @@ export const AppHeader = ({
           </p>
         </div>
       </div>
+
+      <ThemePicker className="hidden lg:block" />
 
       <a
         href="#/keytest"

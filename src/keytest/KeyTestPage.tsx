@@ -31,6 +31,7 @@ import {
   type KeyTestType,
 } from "./keytestLayout";
 import { PerfChart } from "./PerfChart";
+import { ThemePicker } from "../theme/ThemePicker";
 
 const CHATTER_WINDOW_MS = 70;
 const MAX_HISTORY = 500;
@@ -445,9 +446,12 @@ export const KeyTestPage = () => {
             <ArrowLeft className="size-4" aria-hidden="true" />
             Back to editor
           </a>
-          <p className="hidden text-xs text-base-content/50 sm:block">
-            Press any key on your keyboard to test it
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="hidden text-xs text-base-content/50 sm:block">
+              Press any key on your keyboard to test it
+            </p>
+            <ThemePicker />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-end justify-center gap-x-8 gap-y-4 rounded-2xl border border-base-content/10 bg-base-200 px-4 py-3 shadow-sm">

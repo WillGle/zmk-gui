@@ -13,6 +13,7 @@ import type { RpcTransport } from "@zmkfirmware/zmk-studio-ts-client/transport/i
 import { UserCancelledError } from "@zmkfirmware/zmk-studio-ts-client/transport/errors";
 import { AppFooter } from "./AppFooter";
 import { ExternalLink } from "./misc/ExternalLink";
+import { ThemePicker } from "./theme/ThemePicker";
 
 export type TransportFactory = {
   label: string;
@@ -197,6 +198,9 @@ export const ConnectScreen = ({
               <h1 className="truncate text-xl font-semibold">
                 Keymap Editor
               </h1>
+            </div>
+            <div className="ml-auto shrink-0">
+              <ThemePicker />
             </div>
           </div>
 
