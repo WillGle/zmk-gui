@@ -64,46 +64,30 @@ export const BindingInspector = ({
       aria-label="Binding editor"
       className="flex h-full min-h-0 flex-col"
     >
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-content/10 px-4 py-2.5">
-        <div className="min-w-0 shrink-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-base-content/50">
-            Selected key
-          </p>
-          <h2 className="mt-0.5 text-lg font-semibold leading-tight">
-            Key {keyPosition + 1}
-          </h2>
-          <p className="truncate text-sm text-base-content/65" title={layerName}>
-            Layer {layerIndex} · {layerName}
-          </p>
-        </div>
-        <section
-          aria-label="Current binding"
-          className="flex min-w-48 flex-1 items-center gap-3 rounded-xl border border-base-content/10 bg-base-100 px-3 py-2"
-        >
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-base-content/50">
-              Current binding
-            </p>
-            <p className="truncate font-semibold leading-tight" title={summary?.title}>
-              {summary?.title ?? "Loading binding…"}
-              {summary?.detail && (
-                <span className="font-normal text-base-content/65">
-                  {" "}
-                  · {summary.detail}
-                </span>
-              )}
-            </p>
-          </div>
-        </section>
+      <div className="flex shrink-0 items-center gap-3 border-b border-base-content/10 px-4 py-2">
         <p
-          className="flex shrink-0 items-center gap-1.5 text-xs leading-5 text-base-content/55"
+          className="min-w-0 flex-1 truncate text-sm"
+          title={`Key ${keyPosition + 1} · Layer ${layerIndex} ${layerName} · ${summary?.title ?? ""}${summary?.detail ? ` ${summary.detail}` : ""}`}
+        >
+          <span className="font-semibold">Key {keyPosition + 1}</span>
+          <span className="text-base-content/65">
+            {" "}
+            · Layer {layerIndex} · {layerName}
+          </span>
+          <span className="text-base-content/65">
+            {" "}
+            ·{" "}
+            <span className="font-medium text-base-content">
+              {summary?.title ?? "Loading binding…"}
+            </span>
+              {summary?.detail && <> · {summary.detail}</>}
+          </span>
+        </p>
+        <p
+          className="flex shrink-0 items-center"
           title="Changes apply temporarily on the device. Save keeps them. Discard restores the last saved keymap."
         >
-          <Info className="size-4 shrink-0" aria-hidden="true" />
-          <span className="hidden max-w-56 xl:block">
-            Changes apply live. Save keeps them; Discard restores the last
-            saved keymap.
-          </span>
+          <Info className="size-4 text-base-content/55" aria-hidden="true" />
         </p>
         <button
           type="button"
