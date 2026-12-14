@@ -173,36 +173,39 @@ export const BehaviorBindingPicker = ({
           groupedBehaviors.map((group) => {
             if (group.behaviors.length === 0) return null;
             return (
-              <div key={group.id} className="flex flex-col gap-0.5">
-                <p className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-base-content/50">
+              <div key={group.id} className="flex flex-col gap-1.5">
+                <p className="px-1 pb-0.5 pt-2 text-[11px] font-semibold uppercase tracking-wide text-base-content/50">
                   {group.label}
                 </p>
-                {group.behaviors.map((behavior) => {
-                  const current = behavior.id === behaviorId;
-                  return (
-                    <button
-                      key={behavior.id}
-                      type="button"
-                      aria-pressed={current}
-                      className={`flex min-h-9 w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
-                        current
-                          ? "bg-primary/15 font-semibold text-primary"
-                          : "hover:bg-base-200"
-                      }`}
-                      onClick={() => selectBehavior(behavior.id)}
-                    >
-                      <span className="min-w-0 flex-1 truncate">
-                        {behavior.displayName}
-                      </span>
-                      {current && (
-                        <Check
-                          className="size-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
+                <div className="grid grid-cols-2 gap-1.5 min-[1500px]:grid-cols-3">
+                  {group.behaviors.map((behavior) => {
+                    const current = behavior.id === behaviorId;
+                    return (
+                      <button
+                        key={behavior.id}
+                        type="button"
+                        aria-pressed={current}
+                        title={behavior.displayName}
+                        className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-center text-[13px] leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                          current
+                            ? "border-primary bg-primary/15 font-semibold text-primary"
+                            : "border-base-content/10 bg-base-200/60 hover:border-primary hover:text-primary"
+                        }`}
+                        onClick={() => selectBehavior(behavior.id)}
+                      >
+                        <span className="min-w-0 break-words">
+                          {behavior.displayName}
+                        </span>
+                        {current && (
+                          <Check
+                            className="size-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             );
           })
