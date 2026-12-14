@@ -1,6 +1,5 @@
-import React, {
+import {
   SetStateAction,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -22,21 +21,45 @@ import type { GetBehaviorDetailsResponse } from "@zmkfirmware/zmk-studio-ts-clie
 import { LayerPicker } from "./LayerPicker";
 import { PhysicalLayoutPicker } from "./PhysicalLayoutPicker";
 import { Keymap as KeymapComp } from "./Keymap";
+import { BindingInspector } from "./BindingInspector";
+import { summarizeBinding } from "./bindingSummary";
 import { useConnectedDeviceData } from "../rpc/useConnectedDeviceData";
 import { ConnectionContext } from "../rpc/ConnectionContext";
 import { UndoRedoContext } from "../undoRedo";
-import { BehaviorBindingPicker } from "../behaviors/BehaviorBindingPicker";
 import { produce } from "immer";
 import { LockStateContext } from "../rpc/LockStateContext";
 import { LockState } from "@zmkfirmware/zmk-studio-ts-client/core";
 import { deserializeLayoutZoom, LayoutZoom } from "./layoutZoom";
 import { useLocalStorageState } from "../misc/useLocalStorageState";
+import {
+  ChevronRight,
+  Keyboard as KeyboardIcon,
+  Layers,
+  Loader2,
+  MousePointerClick,
+} from "lucide-react";
 
 const keymapRequest = { keymap: { getKeymap: true } };
 const keymapFromResponse = (response: RequestResponse) =>
   response.keymap?.getKeymap;
 
 type BehaviorMap = Record<number, GetBehaviorDetailsResponse>;
+
+type WorkspaceTab = "keyboard" | "layers" | "binding";
+
+const WORKSPACE_TABS: ReadonlyArray<{
+  id: WorkspaceTab;
+  label: string;
+  icon: typeof KeyboardIcon;
+}> = [
+  { id: "keyboard", label: "Keyboard", icon: KeyboardIcon },
+  { id: "layers", label: "Layers", icon: Layers },
+  { id: "binding", label: "Binding", icon: MousePointerClick },
+];
+
+export interface KeyboardProps {
+  onError: (error: unknown) => void;
+}
 
 function useBehaviors(onError: (error: unknown) => void): BehaviorMap {
   const connection = useContext(ConnectionContext);
@@ -166,12 +189,9 @@ function useLayouts(onError: (error: unknown) => void): [
   ];
 }
 
-export default function Keyboard() {
-  const [error, setError] = useState<string>();
+export default function Keyboard({ onError }: KeyboardProps) {
   const [pickerVersion, setPickerVersion] = useState(0);
-  const onError = useCallback((error: unknown) => {
-    setError(error instanceof Error ? error.message : String(error));
-  }, []);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("keyboard");
   const [
     layouts,
     ,
@@ -184,9 +204,13 @@ export default function Keyboard() {
     true
   );
 
-  const [keymapScale, setKeymapScale] = useLocalStorageState<LayoutZoom>("keymapScale", "auto", {
-    deserialize: deserializeLayoutZoom,
-  });
+  const [keymapScale, setKeymapScale] = useLocalStorageState<LayoutZoom>(
+    "keymapScale",
+    "auto",
+    {
+      deserialize: deserializeLayoutZoom,
+    }
+  );
 
   const [selectedLayerIndex, setSelectedLayerIndex] = useState<number>(0);
   const [selectedKeyPosition, setSelectedKeyPosition] = useState<
@@ -208,9 +232,13 @@ export default function Keyboard() {
     session.current = { conn, active: true };
   }
   const activeSession = session.current;
-  const isCurrentSession = () => session.current === activeSession && activeSession.active && !conn.signal?.aborted;
+  const isCurrentSession = () =>
+    session.current === activeSession &&
+    activeSession.active &&
+    !conn.signal?.aborted;
   const setKeymap = (next: SetStateAction<Keymap | undefined>) => {
-    const value = typeof next === "function" ? next(keymapRef.current) : next;
+    const value =
+      typeof next === "function" ? next(keymapRef.current) : next;
     keymapRef.current = value;
     updateKeymap(value);
   };
@@ -219,7 +247,7 @@ export default function Keyboard() {
     activeSession.active = true;
     setSelectedLayerIndex(0);
     setSelectedKeyPosition(undefined);
-    setError(undefined);
+    setActiveTab("keyboard");
     setPickerVersion((version) => version + 1);
     return () => {
       activeSession.active = false;
@@ -229,8 +257,12 @@ export default function Keyboard() {
   // Check both sides of an RPC so a reply from an old session cannot update this UI.
   const request = async (req: Omit<Request, "requestId">) => {
     try {
-      if (!isCurrentSession() || !conn.conn ||
-          currentLockState.current !== LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED) {
+      if (
+        !isCurrentSession() ||
+        !conn.conn ||
+        currentLockState.current !==
+          LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED
+      ) {
         throw new Error("Keyboard is disconnected or locked");
       }
       const response = await call_rpc(conn.conn, req);
@@ -243,7 +275,6 @@ export default function Keyboard() {
   };
 
   const runAction = (action: () => Promise<() => Promise<void>>) => {
-    setError(undefined);
     void undoRedo?.(async () => {
       try {
         const undo = await action();
@@ -272,7 +303,9 @@ export default function Keyboard() {
 
   const doSelectPhysicalLayout = (index: number) => {
     const select = async (index: number) => {
-      const response = await request({ keymap: { setActivePhysicalLayout: index } });
+      const response = await request({
+        keymap: { setActivePhysicalLayout: index },
+      });
       const next = response.keymap?.setActivePhysicalLayout?.ok;
       if (!next) throw new Error("Failed to change physical layout");
       setKeymap(next);
@@ -292,36 +325,70 @@ export default function Keyboard() {
     const keyPosition = selectedKeyPosition;
     if (layerId === undefined || keyPosition === undefined) return;
     const update = async (binding: BehaviorBinding) => {
-      const response = await request({ keymap: {
-        setLayerBinding: { layerId, keyPosition, binding },
-      } });
-      if (response.keymap?.setLayerBinding !== SetLayerBindingResponse.SET_LAYER_BINDING_RESP_OK) {
-        throw new Error("Failed to set binding: " + response.keymap?.setLayerBinding);
+      const response = await request({
+        keymap: {
+          setLayerBinding: { layerId, keyPosition, binding },
+        },
+      });
+      if (
+        response.keymap?.setLayerBinding !==
+        SetLayerBindingResponse.SET_LAYER_BINDING_RESP_OK
+      ) {
+        throw new Error(
+          "Failed to set binding: " + response.keymap?.setLayerBinding
+        );
       }
-      setKeymap(produce((draft: Keymap | undefined) => {
-        const layer = draft?.layers.find((layer) => layer.id === layerId);
-        if (layer) layer.bindings[keyPosition] = binding;
-      }));
+      setKeymap(
+        produce((draft: Keymap | undefined) => {
+          const layer = draft?.layers.find((layer) => layer.id === layerId);
+          if (layer) layer.bindings[keyPosition] = binding;
+        })
+      );
     };
     runAction(async () => {
-      const previous = keymapRef.current?.layers.find((layer) => layer.id === layerId)?.bindings[keyPosition];
+      const previous = keymapRef.current?.layers.find(
+        (layer) => layer.id === layerId
+      )?.bindings[keyPosition];
       if (!previous) throw new Error("Selected key is no longer available");
       await update(binding);
       return () => update(previous);
     });
   };
 
+  const layerInfos = useMemo(
+    () =>
+      keymap?.layers.map((layer, index) => ({
+        id: layer.id,
+        name: layer.name || index.toLocaleString(),
+      })) ?? [],
+    [keymap]
+  );
+
   const selectedBinding = useMemo(() => {
-    if (keymap == null || selectedKeyPosition == null || !keymap.layers[selectedLayerIndex]) {
+    if (
+      keymap == null ||
+      selectedKeyPosition == null ||
+      !keymap.layers[selectedLayerIndex]
+    ) {
       return null;
     }
 
     return keymap.layers[selectedLayerIndex].bindings[selectedKeyPosition];
   }, [keymap, selectedLayerIndex, selectedKeyPosition]);
 
+  const selectedSummary = useMemo(
+    () =>
+      selectedBinding
+        ? summarizeBinding(selectedBinding, behaviors, layerInfos)
+        : undefined,
+    [selectedBinding, behaviors, layerInfos]
+  );
+
   const moveLayer = (start: number, end: number) => {
     const move = async (startIndex: number, destIndex: number) => {
-      const response = await request({ keymap: { moveLayer: { startIndex, destIndex } } });
+      const response = await request({
+        keymap: { moveLayer: { startIndex, destIndex } },
+      });
       const next = response.keymap?.moveLayer?.ok;
       if (!next) throw new Error("Failed to move layer");
       setKeymap(next);
@@ -334,44 +401,65 @@ export default function Keyboard() {
   };
 
   const deleteLayer = async (layerIndex: number) => {
-    const response = await request({ keymap: { removeLayer: { layerIndex } } });
-    if (!response.keymap?.removeLayer?.ok) throw new Error("Failed to remove layer");
-    setKeymap(produce((draft: Keymap | undefined) => {
-      if (!draft) return;
-      draft.layers.splice(layerIndex, 1);
-      draft.availableLayers++;
-    }));
-    setSelectedLayerIndex((index) => Math.max(0, Math.min(index, (keymapRef.current?.layers.length ?? 1) - 1)));
+    const response = await request({
+      keymap: { removeLayer: { layerIndex } },
+    });
+    if (!response.keymap?.removeLayer?.ok)
+      throw new Error("Failed to remove layer");
+    setKeymap(
+      produce((draft: Keymap | undefined) => {
+        if (!draft) return;
+        draft.layers.splice(layerIndex, 1);
+        draft.availableLayers++;
+      })
+    );
+    setSelectedLayerIndex((index) =>
+      Math.max(
+        0,
+        Math.min(index, (keymapRef.current?.layers.length ?? 1) - 1)
+      )
+    );
   };
 
-  const addLayer = () => runAction(async () => {
-    const response = await request({ keymap: { addLayer: {} } });
-    const added = response.keymap?.addLayer?.ok;
-    if (!added) throw new Error("Failed to add layer");
-    setKeymap(produce((draft: Keymap | undefined) => {
-      if (!draft) return;
-      draft.layers.splice(added.index, 0, added.layer!);
-      draft.availableLayers--;
-    }));
-    setSelectedLayerIndex(added.index);
-    return () => deleteLayer(added.index);
-  });
+  const addLayer = () =>
+    runAction(async () => {
+      const response = await request({ keymap: { addLayer: {} } });
+      const added = response.keymap?.addLayer?.ok;
+      if (!added) throw new Error("Failed to add layer");
+      setKeymap(
+        produce((draft: Keymap | undefined) => {
+          if (!draft) return;
+          draft.layers.splice(added.index, 0, added.layer!);
+          draft.availableLayers--;
+        })
+      );
+      setSelectedLayerIndex(added.index);
+      return () => deleteLayer(added.index);
+    });
 
   const removeLayer = () => {
     const selectedId = keymap?.layers[selectedLayerIndex]?.id;
     runAction(async () => {
-      const index = keymapRef.current?.layers.findIndex((layer) => layer.id === selectedId) ?? -1;
-      if (index < 0 || selectedId === undefined) throw new Error("Selected layer is no longer available");
+      const index =
+        keymapRef.current?.layers.findIndex(
+          (layer) => layer.id === selectedId
+        ) ?? -1;
+      if (index < 0 || selectedId === undefined)
+        throw new Error("Selected layer is no longer available");
       await deleteLayer(index);
       return async () => {
-        const response = await request({ keymap: { restoreLayer: { layerId: selectedId, atIndex: index } } });
+        const response = await request({
+          keymap: { restoreLayer: { layerId: selectedId, atIndex: index } },
+        });
         const restored = response.keymap?.restoreLayer?.ok;
         if (!restored) throw new Error("Failed to restore layer");
-        setKeymap(produce((draft: Keymap | undefined) => {
-          if (!draft) return;
-          draft.layers.splice(index, 0, restored);
-          draft.availableLayers--;
-        }));
+        setKeymap(
+          produce((draft: Keymap | undefined) => {
+            if (!draft) return;
+            draft.layers.splice(index, 0, restored);
+            draft.availableLayers--;
+          })
+        );
         setSelectedLayerIndex(index);
       };
     });
@@ -379,18 +467,28 @@ export default function Keyboard() {
 
   const changeLayerName = (id: number, _oldName: string, newName: string) => {
     const changeName = async (name: string) => {
-      const response = await request({ keymap: { setLayerProps: { layerId: id, name } } });
-      if (response.keymap?.setLayerProps !== SetLayerPropsResponse.SET_LAYER_PROPS_RESP_OK) {
+      const response = await request({
+        keymap: { setLayerProps: { layerId: id, name } },
+      });
+      if (
+        response.keymap?.setLayerProps !==
+        SetLayerPropsResponse.SET_LAYER_PROPS_RESP_OK
+      ) {
         throw new Error("Failed to change layer name");
       }
-      setKeymap(produce((draft: Keymap | undefined) => {
-        const layer = draft?.layers.find((layer) => layer.id === id);
-        if (layer) layer.name = name;
-      }));
+      setKeymap(
+        produce((draft: Keymap | undefined) => {
+          const layer = draft?.layers.find((layer) => layer.id === id);
+          if (layer) layer.name = name;
+        })
+      );
     };
     runAction(async () => {
-      const previous = keymapRef.current?.layers.find((layer) => layer.id === id)?.name;
-      if (previous === undefined) throw new Error("Selected layer is no longer available");
+      const previous = keymapRef.current?.layers.find(
+        (layer) => layer.id === id
+      )?.name;
+      if (previous === undefined)
+        throw new Error("Selected layer is no longer available");
       await changeName(newName);
       return () => changeName(previous);
     });
@@ -406,98 +504,207 @@ export default function Keyboard() {
     }
   }, [keymap, selectedLayerIndex]);
 
+  if (!keymap || !layouts) {
+    return (
+      <div className="flex h-full min-h-0 items-center justify-center bg-base-300 p-6 text-center">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex max-w-sm flex-col items-center gap-3 text-base-content/70"
+        >
+          <Loader2 className="size-6 animate-spin text-primary" aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-base-content">Loading keymap…</p>
+            <p className="mt-1 text-sm leading-6">
+              Reading layers, keys, and behaviors from your keyboard.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const selectedLayout = layouts[selectedPhysicalLayoutIndex];
+  if (!selectedLayout) {
+    return (
+      <div className="flex h-full min-h-0 items-center justify-center bg-base-300 p-6 text-center">
+        <div className="max-w-sm">
+          <p className="font-semibold">No keyboard layout reported</p>
+          <p className="mt-1 text-sm leading-6 text-base-content/65">
+            Reconnect your keyboard and try again.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const currentLayer = keymap.layers[selectedLayerIndex];
+  const layerName = currentLayer?.name || "Unnamed layer";
+  const paneVisibility = (tab: WorkspaceTab) =>
+    activeTab === tab ? "flex flex-1" : "hidden lg:flex";
+
   return (
-    <div className="grid grid-cols-1 grid-rows-[7rem_minmax(14rem,3fr)_minmax(18rem,2fr)] md:grid-cols-[12rem_minmax(0,1fr)] md:grid-rows-[minmax(14rem,3fr)_minmax(18rem,2fr)] overflow-auto bg-base-300 max-w-full min-w-0 min-h-0">
-      <div className="p-2 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[2rem_minmax(0,1fr)] md:flex md:flex-col gap-2 bg-base-200 md:row-span-2 min-w-0 min-h-0 overflow-auto [overflow-wrap:anywhere]">
-        <p role={error ? "alert" : undefined} className="col-span-2 row-start-1 h-8 shrink-0 p-1 bg-base-200 overflow-auto text-sm [overflow-wrap:anywhere]">{error}</p>
-        {layouts?.[selectedPhysicalLayoutIndex] && (
-          <div className="col-start-1 row-start-2 min-w-0">
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-base-300 text-base-content lg:grid lg:grid-cols-[16rem_minmax(0,1fr)_22rem] lg:grid-rows-1">
+      <nav
+        aria-label="Editor views"
+        className="flex shrink-0 gap-1 border-b border-base-content/10 bg-base-100 p-1.5 lg:hidden"
+      >
+        {WORKSPACE_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const selected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={selected}
+              className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                selected
+                  ? "bg-primary text-primary-content"
+                  : "text-base-content/70 hover:bg-base-200 hover:text-base-content"
+              }`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{tab.label}</span>
+              {tab.id === "binding" && selectedBinding && (
+                <span
+                  className={`size-1.5 shrink-0 rounded-full ${
+                    selected ? "bg-primary-content" : "bg-accent"
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      <aside
+        id="workspace-layers"
+        aria-label="Layout and layers"
+        className={`${paneVisibility("layers")} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-r`}
+      >
+        <div className="flex shrink-0 items-center justify-between border-b border-base-content/10 px-4 py-3">
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold">Layout &amp; layers</h2>
+            <p className="truncate text-xs text-base-content/55">
+              Choose geometry and active layer
+            </p>
+          </div>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
+          <div className="shrink-0">
             <PhysicalLayoutPicker
               layouts={layouts}
               selectedPhysicalLayoutIndex={selectedPhysicalLayoutIndex}
               onPhysicalLayoutClicked={doSelectPhysicalLayout}
             />
           </div>
-        )}
-
-        {keymap && (
-          <div className="col-start-2 row-start-2 min-w-0">
-            <LayerPicker
-              layers={keymap.layers}
-              selectedLayerIndex={selectedLayerIndex}
-              onLayerClicked={setSelectedLayerIndex}
-              onLayerMoved={moveLayer}
-              canAdd={(keymap.availableLayers || 0) > 0}
-              canRemove={(keymap.layers?.length || 0) > 1}
-              onAddClicked={addLayer}
-              onRemoveClicked={removeLayer}
-              onLayerNameChanged={changeLayerName}
-            />
-          </div>
-        )}
-      </div>
-      {layouts?.[selectedPhysicalLayoutIndex] && keymap && behaviors && (
-        <div className="col-start-1 row-start-2 md:col-start-2 md:row-start-1 grid grid-rows-[3rem_minmax(0,1fr)] min-w-0 min-h-0">
-          <div className="flex items-center justify-between gap-2 px-4 min-w-0">
-            <p className="truncate text-sm font-semibold" title={keymap.layers[selectedLayerIndex]?.name}>
-              Layer {selectedLayerIndex}: {keymap.layers[selectedLayerIndex]?.name || "Unnamed"}
-            </p>
-            <select
-              aria-label="Keyboard zoom"
-              className="h-8 shrink-0 rounded px-2"
-              value={keymapScale}
-              onChange={(e) => {
-                const value = deserializeLayoutZoom(e.target.value);
-                setKeymapScale(value);
-              }}
-            >
-              <option value="auto">Auto</option>
-              <option value={0.25}>25%</option>
-              <option value={0.5}>50%</option>
-              <option value={0.75}>75%</option>
-              <option value={1}>100%</option>
-              <option value={1.25}>125%</option>
-              <option value={1.5}>150%</option>
-              <option value={2}>200%</option>
-            </select>
-          </div>
-          <div data-keyboard-viewport className="p-4 flex items-start min-w-0 min-h-0 overflow-auto">
-            <KeymapComp
-              keymap={keymap}
-              layout={layouts[selectedPhysicalLayoutIndex]}
-              behaviors={behaviors}
-              scale={keymapScale}
-              selectedLayerIndex={selectedLayerIndex}
-              selectedKeyPosition={selectedKeyPosition}
-              onKeyPositionClicked={setSelectedKeyPosition}
-            />
-          </div>
-        </div>
-      )}
-      {keymap && !selectedBinding && (
-        <div id="binding-editor" role="region" aria-label="Binding editor" className="p-6 col-start-1 row-start-3 md:col-start-2 md:row-start-2 bg-base-200 text-center min-w-0 min-h-0 overflow-auto [overflow-wrap:anywhere]">
-          <p className="font-semibold">Select a key to edit its binding</p>
-          <p className="mt-2 text-sm">Choose a key → find a binding → check the layer → Save</p>
-        </div>
-      )}
-      {keymap && selectedBinding && (
-        <div id="binding-editor" role="region" aria-label="Binding editor" className="p-4 col-start-1 row-start-3 md:col-start-2 md:row-start-2 bg-base-200 min-w-0 min-h-0 overflow-auto [overflow-wrap:anywhere]">
-          <p className="mb-2 text-lg font-semibold">
-            Key {(selectedKeyPosition ?? 0) + 1} · Layer {selectedLayerIndex}: {keymap.layers[selectedLayerIndex]?.name || "Unnamed"}
-          </p>
-          <p className="mb-4 text-sm">Choose a binding below. Changes apply temporarily; use Save to keep them.</p>
-          <BehaviorBindingPicker
-            key={`${selectedLayerIndex}-${selectedKeyPosition}-${pickerVersion}`}
-            binding={selectedBinding}
-            behaviors={Object.values(behaviors)}
-            layers={keymap.layers.map(({ id, name }, li) => ({
-              id,
-              name: name || li.toLocaleString(),
-            }))}
-            onBindingChanged={doUpdateBinding}
+          <LayerPicker
+            layers={keymap.layers}
+            selectedLayerIndex={selectedLayerIndex}
+            onLayerClicked={setSelectedLayerIndex}
+            onLayerMoved={moveLayer}
+            canAdd={(keymap.availableLayers || 0) > 0}
+            canRemove={(keymap.layers?.length || 0) > 1}
+            onAddClicked={addLayer}
+            onRemoveClicked={removeLayer}
+            onLayerNameChanged={changeLayerName}
           />
         </div>
-      )}
+      </aside>
+
+      <section
+        id="workspace-keyboard"
+        aria-label="Keyboard"
+        className={`${paneVisibility("keyboard")} relative min-h-0 min-w-0 flex-col bg-base-300`}
+      >
+        <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-base-content/10 bg-base-200 px-3 sm:px-4">
+          <div className="min-w-0">
+            <p
+              className="truncate text-sm font-semibold"
+              title={`Layer ${selectedLayerIndex}: ${layerName}`}
+            >
+              Layer {selectedLayerIndex} · {layerName}
+            </p>
+            <p className="hidden truncate text-xs text-base-content/55 sm:block">
+              Select a key to edit its binding
+            </p>
+          </div>
+          <select
+            aria-label="Keyboard zoom"
+            className="h-8 shrink-0 rounded-lg border border-base-content/15 bg-base-100 px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            value={keymapScale}
+            onChange={(e) => {
+              const value = deserializeLayoutZoom(e.target.value);
+              setKeymapScale(value);
+            }}
+          >
+            <option value="auto">Auto</option>
+            <option value={0.25}>25%</option>
+            <option value={0.5}>50%</option>
+            <option value={0.75}>75%</option>
+            <option value={1}>100%</option>
+            <option value={1.25}>125%</option>
+            <option value={1.5}>150%</option>
+            <option value={2}>200%</option>
+          </select>
+        </div>
+        {/* This element must stay the direct parent of PhysicalLayout for Auto scaling. */}
+        <div
+          data-keyboard-viewport
+          className="flex min-h-0 min-w-0 flex-1 items-start justify-center overflow-auto p-3 sm:p-4"
+        >
+          <KeymapComp
+            keymap={keymap}
+            layout={selectedLayout}
+            behaviors={behaviors}
+            scale={keymapScale}
+            selectedLayerIndex={selectedLayerIndex}
+            selectedKeyPosition={selectedKeyPosition}
+            onKeyPositionClicked={setSelectedKeyPosition}
+          />
+        </div>
+        {selectedBinding && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center bg-gradient-to-t from-base-300 via-base-300/85 to-transparent px-3 pb-3 pt-10 lg:hidden">
+            <button
+              type="button"
+              className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border border-primary/30 bg-primary px-3 py-2.5 text-left text-primary-content shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              onClick={() => setActiveTab("binding")}
+            >
+              <MousePointerClick className="size-5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs opacity-80">
+                  Key {(selectedKeyPosition ?? 0) + 1} ·{" "}
+                  {selectedSummary?.title ?? "Selected key"}
+                </span>
+                <span className="block truncate text-sm font-semibold">
+                  {selectedSummary?.detail ?? "Edit binding"}
+                </span>
+              </span>
+              <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </section>
+
+      <aside
+        id="workspace-binding"
+        aria-label="Binding inspector"
+        className={`${paneVisibility("binding")} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-l`}
+      >
+        <BindingInspector
+          layerIndex={selectedLayerIndex}
+          layerName={layerName}
+          keyPosition={selectedKeyPosition}
+          binding={selectedBinding}
+          behaviors={behaviors}
+          layers={layerInfos}
+          pickerVersion={pickerVersion}
+          onBindingChanged={doUpdateBinding}
+          onClearSelection={() => setSelectedKeyPosition(undefined)}
+        />
+      </aside>
     </div>
   );
 }

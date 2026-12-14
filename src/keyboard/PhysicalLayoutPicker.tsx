@@ -9,6 +9,7 @@ import {
   SelectValue,
   Text,
 } from "react-aria-components";
+import { ChevronDown } from "lucide-react";
 import { PhysicalLayout, type KeyPosition } from "./PhysicalLayout";
 import { useCallback } from "react";
 
@@ -34,41 +35,49 @@ export const PhysicalLayoutPicker = ({
 }: PhysicalLayoutPickerProps) => {
   const selectionChanged = useCallback(
     (e: Key) => {
-      onPhysicalLayoutClicked?.(layouts.findIndex((l) => l.name === e));
+      const index = layouts.findIndex((l) => l.name === e);
+      if (index >= 0) onPhysicalLayoutClicked?.(index);
     },
-    [layouts, onPhysicalLayoutClicked],
+    [layouts, onPhysicalLayoutClicked]
   );
 
   return (
     <Select
       onSelectionChange={selectionChanged}
-      className="flex flex-col"
-      selectedKey={layouts[selectedPhysicalLayoutIndex].name}
+      className="flex w-full flex-col gap-1.5"
+      selectedKey={layouts[selectedPhysicalLayoutIndex]?.name}
     >
-      <Label className="after:content-[':'] text-sm">Layout</Label>
-      <Button className="ml-2 p-1 rounded min-w-24 text-left hover:bg-base-300">
+      <Label className="text-xs font-semibold uppercase tracking-wide text-base-content/55">
+        Layout
+      </Label>
+      <Button className="flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-base-content/15 bg-base-100 px-3 text-left text-sm hover:border-primary rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent">
         <SelectValue<PhysicalLayoutItem>>
-          {(v) => {
-            return <span>{v.selectedItem?.name}</span>;
-          }}
+          {(v) => (
+            <span className="truncate">
+              {v.selectedItem?.name ?? "Choose layout"}
+            </span>
+          )}
         </SelectValue>
+        <ChevronDown className="size-4 shrink-0 opacity-60" aria-hidden="true" />
       </Button>
-      <Popover className="min-w-[var(--trigger-width)] max-h-4 shadow-md text-base-content rounded border-base-content bg-base-100">
-        <ListBox items={layouts}>
+      <Popover className="max-h-80 w-[var(--trigger-width)] max-w-[calc(100vw-2rem)] overflow-auto rounded-xl border border-base-content/10 bg-base-100 p-1 text-base-content shadow-xl">
+        <ListBox items={layouts} className="flex flex-col gap-1">
           {(l) => (
             <ListBoxItem
               id={l.name}
               textValue={l.name}
-              className="p-1 aria-selected:bg-primary aria-selected:text-primary-content cursor-pointer first:rounded-t last:rounded-b"
+              className="flex cursor-pointer flex-col gap-2 rounded-lg p-2 outline-none rac-hover:bg-base-200 rac-selected:bg-primary/10 rac-selected:ring-1 rac-selected:ring-primary rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"
             >
-              <Text slot="label">{l.name}</Text>
-              <div className="p-1 flex justify-center">
+              <Text slot="label" className="text-sm font-medium">
+                {l.name}
+              </Text>
+              <div className="pointer-events-none flex justify-center rounded-md bg-base-200/70 p-2">
                 <PhysicalLayout
-                  oneU={15}
+                  oneU={12}
                   hoverZoom={false}
                   positions={l.keys.map(
                     ({ x, y, width, height, r, rx, ry }, i) => ({
-                      id: `${layouts[selectedPhysicalLayoutIndex].name}-${i}`,
+                      id: `${l.name}-${i}`,
                       x: x / 100.0,
                       y: y / 100.0,
                       width: width / 100.0,
@@ -76,7 +85,7 @@ export const PhysicalLayoutPicker = ({
                       r: (r || 0) / 100.0,
                       rx: (rx || 0) / 100.0,
                       ry: (ry || 0) / 100.0,
-                    }),
+                    })
                   )}
                 />
               </div>

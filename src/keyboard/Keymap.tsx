@@ -5,11 +5,9 @@ import {
 } from "@zmkfirmware/zmk-studio-ts-client/keymap";
 import type { GetBehaviorDetailsResponse } from "@zmkfirmware/zmk-studio-ts-client/behaviors";
 
-import {
-  PhysicalLayout as PhysicalLayoutComp,
-} from "./PhysicalLayout";
-import { hid_usage_get_binding_labels } from "../hid-usages";
+import { PhysicalLayout as PhysicalLayoutComp } from "./PhysicalLayout";
 import { HidUsageLabel } from "./HidUsageLabel";
+import { summarizeBinding } from "./bindingSummary";
 
 type BehaviorMap = Record<number, GetBehaviorDetailsResponse>;
 
@@ -36,10 +34,16 @@ export const Keymap = ({
     return <></>;
   }
 
+  const activeLayer = keymap.layers[selectedLayerIndex];
+  const layers = keymap.layers.map((layer, index) => ({
+    id: layer.id,
+    name: layer.name || index.toLocaleString(),
+  }));
+
   const positions = layout.keys.map((k, i) => {
-    if (i >= keymap.layers[selectedLayerIndex].bindings.length) {
+    if (i >= activeLayer.bindings.length) {
       return {
-        id: `${keymap.layers[selectedLayerIndex].id}-${i}`,
+        id: `${activeLayer.id}-${i}`,
         header: "Unknown",
         x: k.x / 100.0,
         y: k.y / 100.0,
@@ -49,17 +53,23 @@ export const Keymap = ({
       };
     }
 
-    const binding = keymap.layers[selectedLayerIndex].bindings[i];
-    const behavior = behaviors[binding.behaviorId];
-    const hasHidUsage = behavior?.metadata.some((set) => set.param1.some((p) => p.hidUsage));
-    const keyLabel = hasHidUsage ? hid_usage_get_binding_labels(binding.param1).long : undefined;
+    const binding = activeLayer.bindings[i];
+    const summary = summarizeBinding(binding, behaviors, layers);
+    const detail =
+      summary.group === "keys" ? (
+        <HidUsageLabel hid_usage={binding.param1} />
+      ) : summary.detail ? (
+        <span className="line-clamp-2 break-all text-[10px] leading-[12px]">
+          {summary.detail}
+        </span>
+      ) : undefined;
 
     return {
-      id: `${keymap.layers[selectedLayerIndex].id}-${i}`,
-      label: `Key ${i + 1}: ${behavior?.displayName || "Unknown"}${keyLabel ? `, ${keyLabel}` : ""}`,
-      header:
-        behaviors[keymap.layers[selectedLayerIndex].bindings[i].behaviorId]
-          ?.displayName || "Unknown",
+      id: `${activeLayer.id}-${i}`,
+      label: `Key ${i + 1}: ${summary.title}${
+        summary.detail ? `, ${summary.detail}` : ""
+      }`,
+      header: summary.title,
       x: k.x / 100.0,
       y: k.y / 100.0,
       width: k.width / 100,
@@ -67,11 +77,7 @@ export const Keymap = ({
       r: (k.r || 0) / 100.0,
       rx: (k.rx || 0) / 100.0,
       ry: (k.ry || 0) / 100.0,
-      children: (
-        <HidUsageLabel
-          hid_usage={keymap.layers[selectedLayerIndex].bindings[i].param1}
-        />
-      ),
+      children: detail,
     };
   });
 

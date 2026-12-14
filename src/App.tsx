@@ -4,7 +4,10 @@ import { call_rpc, register_rpc_connection } from "./rpc/logging";
 import type { Notification } from "@zmkfirmware/zmk-studio-ts-client/studio";
 import { ConnectionState, ConnectionContext } from "./rpc/ConnectionContext";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ConnectModal, TransportFactory } from "./ConnectModal";
+import {
+  ConnectScreen,
+  type TransportFactory,
+} from "./ConnectScreen";
 import type { RpcTransport } from "@zmkfirmware/zmk-studio-ts-client/transport/index";
 import { connect as gatt_connect } from "@zmkfirmware/zmk-studio-ts-client/transport/gatt";
 import { connect as serial_connect } from "@zmkfirmware/zmk-studio-ts-client/transport/serial";
@@ -13,17 +16,36 @@ import { DoCallback, UndoRedoContext, useUndoRedo } from "./undoRedo";
 import { publish, useSub } from "./usePubSub";
 import { LockState } from "@zmkfirmware/zmk-studio-ts-client/core";
 import { LockStateContext } from "./rpc/LockStateContext";
-import { UnlockModal } from "./UnlockModal";
+import { LockScreen } from "./LockScreen";
 import { AppFooter } from "./AppFooter";
 import { AboutModal } from "./AboutModal";
 import { LicenseNoticeModal } from "./misc/LicenseNoticeModal";
+import { ErrorToast } from "./misc/Toast";
 
 const TRANSPORTS: TransportFactory[] = [
-  navigator.serial && { label: "USB", connect: serial_connect },
-  ...(navigator.bluetooth && navigator.userAgent.indexOf("Linux") >= 0
-    ? [{ label: "BLE", connect: gatt_connect }]
+  ...(navigator.serial
+    ? [
+        {
+          label: "USB",
+          kind: "usb" as const,
+          description:
+            "Connect with a USB cable using Web Serial. Best in desktop Chrome or Edge.",
+          connect: serial_connect,
+        },
+      ]
     : []),
-].filter((t) => t !== undefined);
+  ...(navigator.bluetooth && navigator.userAgent.includes("Linux")
+    ? [
+        {
+          label: "Bluetooth",
+          kind: "ble" as const,
+          description:
+            "Connect wirelessly using Web Bluetooth. Available on Linux.",
+          connect: gatt_connect,
+        },
+      ]
+    : []),
+];
 
 async function listen_for_notifications(
   stream: ReadableStream<Notification>,
@@ -67,13 +89,18 @@ function App() {
   const [showAbout, setShowAbout] = useState(false);
   const [showLicenseNotice, setShowLicenseNotice] = useState(false);
   const [lockState, setLockState] = useState(LockState.ZMK_STUDIO_CORE_LOCK_STATE_LOCKED);
+  const [lockStateKnown, setLockStateKnown] = useState(false);
 
   const updateConnection = useCallback((next: ConnectionState) => {
+    const connectionChanged = next.conn !== connectionRef.current.conn;
     connectionRef.current = next;
     reset();
     pendingRef.current = 0;
     setPending(0);
-    setLockState(LockState.ZMK_STUDIO_CORE_LOCK_STATE_LOCKED);
+    if (connectionChanged) {
+      setLockState(LockState.ZMK_STUDIO_CORE_LOCK_STATE_LOCKED);
+      setLockStateKnown(false);
+    }
     setConn(next);
   }, [reset]);
 
@@ -81,7 +108,10 @@ function App() {
     connectionRef.current === snapshot && !!snapshot.conn && !snapshot.signal?.aborted;
 
   useSub("rpc_notification.core.lockStateChanged", (state) => {
-    if (connectionRef.current.conn && !connectionRef.current.signal?.aborted) setLockState(state);
+    if (connectionRef.current.conn && !connectionRef.current.signal?.aborted) {
+      setLockState(state);
+      setLockStateKnown(true);
+    }
   });
 
   useEffect(() => {
@@ -91,9 +121,15 @@ function App() {
       .then((response) => {
         if (!ignore && isCurrent(conn)) {
           setLockState(response.core?.getLockState ?? LockState.ZMK_STUDIO_CORE_LOCK_STATE_LOCKED);
+          setLockStateKnown(true);
         }
       })
-      .catch((failure) => { if (!ignore && isCurrent(conn)) setError(errorMessage(failure)); });
+      .catch((failure) => {
+        if (!ignore && isCurrent(conn)) {
+          setLockStateKnown(true);
+          setError(errorMessage(failure));
+        }
+      });
     return () => { ignore = true; };
   }, [conn]);
 
@@ -107,6 +143,7 @@ function App() {
     updateConnection({ conn: null });
     setConnectedDeviceName(undefined);
     setError(undefined);
+    setLockStateKnown(false);
     setConnecting(true);
 
     const endSession = () => {
@@ -202,35 +239,70 @@ function App() {
     setError(undefined);
   };
 
+  const handleKeyboardError = useCallback((failure: unknown) => {
+    setError(errorMessage(failure));
+  }, []);
+
+  const showAboutModal = () => setShowAbout(true);
+  const showLicenseModal = () => setShowLicenseNotice(true);
+
   return (
     <ConnectionContext.Provider value={conn}>
       <LockStateContext.Provider value={lockState}>
         <UndoRedoContext.Provider value={runMutation}>
-          <UnlockModal />
-          <ConnectModal open={!conn.conn} transports={TRANSPORTS} onTransportCreated={onConnect} error={error} connecting={connecting} />
           <AboutModal open={showAbout} onClose={() => setShowAbout(false)} />
           <LicenseNoticeModal open={showLicenseNotice} onClose={() => setShowLicenseNotice(false)} />
-          <div className="bg-base-100 text-base-content h-full max-h-[100vh] w-full max-w-[100vw] grid grid-cols-[minmax(0,1fr)] grid-rows-[7rem_3rem_minmax(0,1fr)_3.5rem] md:grid-rows-[3.5rem_3rem_minmax(0,1fr)_2rem] overflow-hidden">
-            <AppHeader
-              connectedDeviceLabel={connectedDeviceName}
-              canUndo={canUndo && !pending}
-              canRedo={canRedo && !pending}
-              busy={pending > 0}
-              onUndo={() => runCommand(async () => undo()).catch(() => {})}
-              onRedo={() => runCommand(async () => redo()).catch(() => {})}
-              onSave={save}
-              onDiscard={discard}
-              onDisconnect={disconnect}
-              onResetSettings={resetSettings}
+
+          {!conn.conn ? (
+            <ConnectScreen
+              transports={TRANSPORTS}
+              onTransportCreated={onConnect}
+              error={error}
+              connecting={connecting}
+              onClearError={() => setError(undefined)}
+              onShowAbout={showAboutModal}
+              onShowLicenseNotice={showLicenseModal}
             />
-            <div role={error && conn.conn ? "alert" : undefined} className="px-3 py-1 bg-base-200 text-sm overflow-auto [overflow-wrap:anywhere]">
-              {conn.conn && error}
+          ) : !lockStateKnown ||
+            lockState !== LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED ? (
+            <LockScreen
+              deviceName={connectedDeviceName}
+              checking={!lockStateKnown}
+              onDisconnect={disconnect}
+              onShowAbout={showAboutModal}
+              onShowLicenseNotice={showLicenseModal}
+            />
+          ) : (
+            <div className="grid h-full min-h-0 w-full max-w-[100vw] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-base-100 text-base-content">
+              <AppHeader
+                connectedDeviceLabel={connectedDeviceName || "Connected device"}
+                canUndo={canUndo && !pending}
+                canRedo={canRedo && !pending}
+                busy={pending > 0}
+                onUndo={() => runCommand(async () => undo()).catch(() => {})}
+                onRedo={() => runCommand(async () => redo()).catch(() => {})}
+                onSave={save}
+                onDiscard={discard}
+                onDisconnect={disconnect}
+                onResetSettings={resetSettings}
+              />
+              <fieldset
+                disabled={pending > 0}
+                className="flex min-h-0 min-w-0 flex-col border-0 p-0 m-0"
+              >
+                <Keyboard onError={handleKeyboardError} />
+              </fieldset>
+              <AppFooter
+                onShowAbout={showAboutModal}
+                onShowLicenseNotice={showLicenseModal}
+              />
             </div>
-            <fieldset disabled={pending > 0} className="grid min-w-0 min-h-0 border-0 p-0 m-0">
-              <Keyboard />
-            </fieldset>
-            <AppFooter onShowAbout={() => setShowAbout(true)} onShowLicenseNotice={() => setShowLicenseNotice(true)} />
-          </div>
+          )}
+
+          <ErrorToast
+            message={conn.conn ? error : undefined}
+            onDismiss={() => setError(undefined)}
+          />
         </UndoRedoContext.Provider>
       </LockStateContext.Provider>
     </ConnectionContext.Provider>

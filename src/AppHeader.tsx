@@ -8,14 +8,26 @@ import {
 import type { RequestResponse } from "@zmkfirmware/zmk-studio-ts-client";
 import { useConnectedDeviceData } from "./rpc/useConnectedDeviceData";
 import { useSub } from "./usePubSub";
-import { useContext, useEffect, useRef, useState } from "react";
-import { useModalRef } from "./misc/useModalRef";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { LockStateContext } from "./rpc/LockStateContext";
 import { LockState } from "@zmkfirmware/zmk-studio-ts-client/core";
 import { ConnectionContext } from "./rpc/ConnectionContext";
-import { ChevronDown, Undo2, Redo2, Save, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  Keyboard,
+  Redo2,
+  Save,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import { Tooltip } from "./misc/Tooltip";
-import { GenericModal } from "./GenericModal";
+import { ConfirmDialog } from "./misc/ConfirmDialog";
 
 export interface AppHeaderProps {
   connectedDeviceLabel?: string;
@@ -34,6 +46,16 @@ const unsavedRequest = { keymap: { checkUnsavedChanges: true } };
 const unsavedFromResponse = (response: RequestResponse) =>
   response.keymap?.checkUnsavedChanges;
 
+const iconButtonStyles =
+  "flex size-8 shrink-0 items-center justify-center rounded-lg enabled:hover:bg-base-200 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
+
+const isEditableTarget = (target: EventTarget | null) => {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName.toLowerCase();
+  return tag === "input" || tag === "textarea" || tag === "select";
+};
+
 export const AppHeader = ({
   connectedDeviceLabel,
   busy = false,
@@ -46,25 +68,18 @@ export const AppHeader = ({
   onDisconnect,
   onResetSettings,
 }: AppHeaderProps) => {
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveStatus, setSaveStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
   const [showSettingsReset, setShowSettingsReset] = useState(false);
+  const [showDiscard, setShowDiscard] = useState(false);
+  const [showDisconnect, setShowDisconnect] = useState(false);
 
   const lockState = useContext(LockStateContext);
   const connectionState = useContext(ConnectionContext);
   const connectionRef = useRef(connectionState);
   connectionRef.current = connectionState;
 
-  useEffect(() => {
-    if (
-      (!connectionState.conn ||
-        lockState != LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED) &&
-      showSettingsReset
-    ) {
-      setShowSettingsReset(false);
-    }
-  }, [connectionState.conn, lockState, showSettingsReset]);
-
-  const showSettingsRef = useModalRef(showSettingsReset);
   const [unsaved, setUnsaved] = useConnectedDeviceData<boolean>(
     unsavedRequest,
     unsavedFromResponse
@@ -78,71 +93,147 @@ export const AppHeader = ({
     setSaveStatus("idle");
   }, [connectionState, unsaved]);
 
-  const save = async () => {
-    if (!onSave || saveStatus === "saving") return;
+  const canSave =
+    !busy &&
+    !!unsaved &&
+    !!connectionState.conn &&
+    lockState === LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED &&
+    saveStatus !== "saving";
+
+  const save = useCallback(async () => {
+    if (!onSave || !canSave) return;
     const connection = connectionState;
     setSaveStatus("saving");
     try {
       await onSave();
-      if (connectionRef.current === connection && !connection.signal?.aborted) setSaveStatus("saved");
+      if (
+        connectionRef.current === connection &&
+        !connection.signal?.aborted
+      ) {
+        setSaveStatus("saved");
+      }
     } catch (error) {
       console.error("Failed to save changes", error);
-      if (connectionRef.current === connection && !connection.signal?.aborted) setSaveStatus("error");
+      if (
+        connectionRef.current === connection &&
+        !connection.signal?.aborted
+      ) {
+        setSaveStatus("error");
+      }
+    }
+  }, [canSave, connectionState, onSave]);
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || (!event.metaKey && !event.ctrlKey)) return;
+      if (event.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
+
+      const key = event.key.toLowerCase();
+
+      if (key === "s") {
+        // Keep the browser's "Save page" dialog out of the editor.
+        event.preventDefault();
+        void save();
+        return;
+      }
+
+      const editable = isEditableTarget(event.target);
+      if (key === "z" && !event.shiftKey) {
+        if (editable || !canUndo || busy) return;
+        event.preventDefault();
+        void onUndo?.();
+        return;
+      }
+
+      const redo =
+        (key === "z" && event.shiftKey) || (key === "y" && event.ctrlKey);
+      if (redo) {
+        if (editable || !canRedo || busy) return;
+        event.preventDefault();
+        void onRedo?.();
+      }
+    };
+
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [busy, canRedo, canUndo, onRedo, onUndo, save]);
+
+  const requestDiscard = () => setShowDiscard(true);
+
+  const requestDisconnect = () => {
+    if (unsaved) {
+      setShowDisconnect(true);
+    } else {
+      void onDisconnect?.();
     }
   };
 
+  const statusText = !connectionState.conn
+    ? "Disconnected"
+    : saveStatus === "saving"
+      ? "Saving…"
+      : saveStatus === "error"
+        ? "Save failed. Try again."
+        : unsaved
+          ? "Unsaved changes"
+          : saveStatus === "saved"
+            ? "Saved successfully"
+            : unsaved === false
+              ? "All changes saved"
+              : "Reading save status…";
+
+  const statusTone =
+    saveStatus === "error"
+      ? "text-red-600 dark:text-red-400"
+      : unsaved
+        ? "text-amber-600 dark:text-amber-400"
+        : "text-base-content/60";
+
   return (
-    <header className="grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[3rem_minmax(0,1fr)] md:flex md:items-center gap-2 min-w-0 max-w-full">
-      <div className="flex px-3 items-center gap-1">
-        <img src="/zmk.svg" alt="ZMK Logo" className="h-8 rounded" />
-        <p>Curve E</p>
-      </div>
-      <GenericModal ref={showSettingsRef} className="max-w-[50vw]">
-        <h2 className="my-2 text-lg">Restore Stock Settings</h2>
-        <div>
-          <p>
-            Settings reset will remove any customizations previously made in ZMK
-            Studio and restore the stock keymap
+    <header className="grid h-28 shrink-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[3.5rem_3.5rem] items-center gap-x-2 border-b border-base-content/10 bg-base-100 px-2 sm:px-3 lg:flex lg:h-14 lg:gap-3 lg:px-4">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <img
+          src="/zmk.svg"
+          alt=""
+          className="size-8 shrink-0 rounded-lg"
+        />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold leading-4">ZMK Studio</p>
+          <p className="hidden truncate text-xs leading-4 text-base-content/55 sm:block">
+            Keymap Editor
           </p>
-          <p>Continue?</p>
-          <div className="flex justify-end my-2 gap-3">
-            <Button
-              className="rounded bg-base-200 hover:bg-base-300 px-3 py-2"
-              onPress={() => setShowSettingsReset(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              className="rounded bg-base-200 hover:bg-base-300 px-3 py-2"
-              onPress={() => {
-                setShowSettingsReset(false);
-                onResetSettings?.();
-              }}
-            >
-              Restore Stock Settings
-            </Button>
-          </div>
         </div>
-      </GenericModal>
+      </div>
+
       <MenuTrigger>
         <Button
-          className="min-w-0 truncate text-center rac-disabled:opacity-0 hover:bg-base-300 transition-all duration-100 p-1 pl-2 rounded-lg"
+          className="flex min-w-0 max-w-[11rem] items-center gap-1.5 rounded-lg border border-base-content/10 bg-base-200 px-2.5 py-1.5 text-sm transition hover:bg-base-300 rac-disabled:opacity-50 rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"
           isDisabled={!connectedDeviceLabel}
         >
-          {connectedDeviceLabel}
-          <ChevronDown className="inline-block w-4" />
+          <Keyboard
+            className="size-4 shrink-0 text-base-content/60"
+            aria-hidden="true"
+          />
+          <span className="min-w-0 truncate">
+            {connectedDeviceLabel ?? "No device"}
+          </span>
+          <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />
         </Button>
         <Popover>
-          <Menu className="shadow-md rounded bg-base-100 text-base-content cursor-pointer overflow-hidden">
+          <Menu className="min-w-48 rounded-xl border border-base-content/10 bg-base-100 p-1 text-sm shadow-xl">
             <MenuItem
-              className="px-2 py-1 hover:bg-base-200"
-              onAction={onDisconnect}
+              className="cursor-pointer rounded-lg px-3 py-2 outline-none rac-focus:bg-base-200"
+              onAction={requestDisconnect}
             >
               Disconnect
             </MenuItem>
             <MenuItem
-              className="px-2 py-1 hover:bg-base-200"
-              isDisabled={busy}
+              className="cursor-pointer rounded-lg px-3 py-2 outline-none rac-focus:bg-base-200 rac-disabled:cursor-not-allowed rac-disabled:opacity-50"
+              isDisabled={
+                busy ||
+                lockState !== LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED
+              }
               onAction={() => setShowSettingsReset(true)}
             >
               Restore Stock Settings
@@ -150,53 +241,111 @@ export const AppHeader = ({
           </Menu>
         </Popover>
       </MenuTrigger>
-      <div className="col-span-2 flex md:flex-1 min-w-0 justify-end items-center gap-2 px-2">
-        <span role="status" aria-live="polite" className="flex-1 min-w-0 max-h-10 overflow-auto text-sm leading-4 [overflow-wrap:anywhere]">
-          {!connectionState.conn ? "Disconnected" : saveStatus === "saving" ? "Saving…" : saveStatus === "error" ? "Save failed. Try again." : unsaved ? "Unsaved changes" : saveStatus === "saved" ? "Saved successfully" : unsaved === false ? "All changes saved" : "Reading save status…"}
+
+      <div className="col-span-2 flex h-14 min-w-0 items-center justify-end gap-1.5 sm:gap-2 lg:col-auto lg:h-full lg:flex-1">
+        <span
+          role="status"
+          aria-live="polite"
+          title={statusText}
+          className="flex h-9 w-24 shrink-0 items-center justify-end text-right sm:w-32 lg:w-36"
+        >
+          <span
+            className={`line-clamp-2 text-xs leading-4 lg:text-sm lg:leading-[1.125rem] ${statusTone}`}
+          >
+            {statusText}
+          </span>
         </span>
+
         {onUndo && (
-          <Tooltip label="Undo">
+          <Tooltip label="Undo (Ctrl/⌘ Z)">
             <Button
-              className="flex items-center justify-center p-1.5 rounded enabled:hover:bg-base-300 disabled:opacity-50"
+              aria-label="Undo"
+              className={iconButtonStyles}
               isDisabled={!canUndo}
               onPress={onUndo}
             >
-              <Undo2 className="inline-block w-4 mx-1" aria-label="Undo" />
+              <Undo2 className="size-4" aria-hidden="true" />
             </Button>
           </Tooltip>
         )}
 
         {onRedo && (
-          <Tooltip label="Redo">
+          <Tooltip label="Redo (Ctrl/⌘ Shift Z)">
             <Button
-              className="flex items-center justify-center p-1.5 rounded enabled:hover:bg-base-300 disabled:opacity-50"
+              aria-label="Redo"
+              className={iconButtonStyles}
               isDisabled={!canRedo}
               onPress={onRedo}
             >
-              <Redo2 className="inline-block w-4 mx-1" aria-label="Redo" />
+              <Redo2 className="size-4" aria-hidden="true" />
             </Button>
           </Tooltip>
         )}
-        <Tooltip label="Save">
+
+        <Tooltip label="Discard unsaved changes">
           <Button
-            className="flex items-center justify-center p-1.5 rounded enabled:hover:bg-base-300 disabled:opacity-50"
-            isDisabled={busy || !unsaved || !connectionState.conn || lockState !== LockState.ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED || saveStatus === "saving"}
+            aria-label="Discard unsaved changes"
+            className={iconButtonStyles}
+            isDisabled={busy || !unsaved}
+            onPress={requestDiscard}
+          >
+            <Trash2 className="size-4" aria-hidden="true" />
+          </Button>
+        </Tooltip>
+
+        <Tooltip label="Save (Ctrl/⌘ S)">
+          <Button
+            className="flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-2.5 text-sm font-medium text-primary-content transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
+            isDisabled={!canSave}
             onPress={save}
           >
-            <Save className="inline-block w-4 mx-1" aria-hidden="true" />
+            <Save className="size-4" aria-hidden="true" />
             <span>{saveStatus === "saving" ? "Saving…" : "Save"}</span>
           </Button>
         </Tooltip>
-        <Tooltip label="Discard">
-          <Button
-            className="flex items-center justify-center p-1.5 rounded enabled:hover:bg-base-300 disabled:opacity-50"
-            onPress={onDiscard}
-            isDisabled={busy || !unsaved}
-          >
-            <Trash2 className="inline-block w-4 mx-1" aria-label="Discard" />
-          </Button>
-        </Tooltip>
       </div>
+
+      <ConfirmDialog
+        open={showDiscard}
+        title="Discard unsaved changes?"
+        description="This restores the last saved keymap from the device. Any changes made since the last Save will be lost."
+        confirmLabel="Discard changes"
+        tone="danger"
+        busy={busy}
+        onConfirm={() => {
+          setShowDiscard(false);
+          return onDiscard?.();
+        }}
+        onCancel={() => setShowDiscard(false)}
+      />
+
+      <ConfirmDialog
+        open={showSettingsReset}
+        title="Restore stock settings?"
+        description="This removes customizations previously made in ZMK Studio and restores the stock keymap. This cannot be undone from the editor."
+        confirmLabel="Restore stock settings"
+        tone="danger"
+        busy={busy}
+        onConfirm={() => {
+          setShowSettingsReset(false);
+          return onResetSettings?.();
+        }}
+        onCancel={() => setShowSettingsReset(false)}
+      />
+
+      <ConfirmDialog
+        open={showDisconnect}
+        title="Disconnect with unsaved changes?"
+        description="Changes that have not been saved to the device will be lost when you disconnect."
+        confirmLabel="Disconnect"
+        tone="danger"
+        busy={busy}
+        onConfirm={() => {
+          setShowDisconnect(false);
+          return onDisconnect?.();
+        }}
+        onCancel={() => setShowDisconnect(false)}
+      />
     </header>
   );
 };

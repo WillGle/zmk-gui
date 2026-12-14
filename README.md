@@ -7,11 +7,21 @@ Studio protocol and the browser supports USB or BLE.
 The keyboard firmware gives the layout, layers, and bindings. Edits
 apply at once; press **Save** to keep them.
 
-## Start
+## Run locally
 
-- Run it here: [Getting started](docs/getting-started.md)
-- All documentation: [docs/README.md](docs/README.md)
-- Current work: [docs/backlog.md](docs/backlog.md)
-- Fork, hosting, and CI facts: [FORK.md](FORK.md)
+You need Node.js 22 and npm:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local web address Vite prints, then pick your keyboard in the
+editor (USB or BLE). USB needs a supported browser (Chrome or Edge) on
+a secure site: HTTPS or localhost.
+
+To build the static site, run `npm run build`; the output goes to
+`dist/`. `vercel.json` carries the same build settings for Vercel
+hosting (Node 22, root directory).
 
 This repo is web only. There is no desktop download.

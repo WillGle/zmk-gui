@@ -18,7 +18,7 @@ import {
   hid_usage_page_get_ids,
 } from "../hid-usages";
 import { useCallback, useId, useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
 export interface HidUsagePage {
   id: number;
@@ -48,19 +48,38 @@ const UsageSection = ({ id, min, max, query }: UsageSectionProps) => {
       );
     }
 
-    return usages.filter((usage) => usage.Name.toLowerCase().includes(query.trim().toLowerCase()));
+    return usages.filter((usage) =>
+      usage.Name.toLowerCase().includes(query.trim().toLowerCase())
+    );
   }, [id, min, max, info, query]);
+
+  if (usages.length === 0) {
+    return null;
+  }
 
   return (
     <Section id={id}>
-      <Header className="text-base-content/50">{info?.Name}</Header>
+      <Header className="sticky top-0 z-10 bg-base-100 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-base-content/50">
+        {info?.Name}
+      </Header>
       <Collection items={usages}>
         {(i) => (
           <ListBoxItem
-            className="rac-hover:bg-base-300 pl-3 relative rac-focus:bg-base-300 cursor-default select-none rac-selected:before:content-['✔'] before:absolute before:left-[0] before:top-[0]"
+            textValue={i.Name}
+            className="relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none rac-hover:bg-base-200 rac-focus:bg-base-200 rac-selected:bg-primary/15 rac-selected:font-medium rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"
             id={hid_usage_from_page_and_id(id, i.Id)}
           >
-            {i.Name}
+            {({ isSelected }) => (
+              <>
+                <Check
+                  className={`size-3.5 shrink-0 text-primary ${
+                    isSelected ? "opacity-100" : "opacity-0"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{i.Name}</span>
+              </>
+            )}
           </ListBoxItem>
         )}
       </Collection>
@@ -117,6 +136,7 @@ export const HidUsagePicker = ({
 }: HidUsagePickerProps) => {
   const labelId = useId();
   const [query, setQuery] = useState("");
+  const fieldLabel = label || "Key or media";
   const mods = useMemo(() => {
     const flags = value ? value >> 24 : 0;
 
@@ -150,54 +170,80 @@ export const HidUsagePicker = ({
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)] gap-5 rounded-xl border border-base-content/20 bg-base-100 p-4">
-      <div className="flex flex-col gap-2 min-w-0">
-        <Label id={labelId} className="font-semibold">{label || "Key or media binding"}</Label>
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <Label id={labelId} className="text-sm font-medium">
+          {fieldLabel}
+        </Label>
         <ComboBox
           selectedKey={value ? mask_mods(value) : null}
           onSelectionChange={selectionChanged}
-          aria-labelledby={label ? labelId : undefined}
-          aria-label={label ? undefined : "Key or media binding"}
+          aria-labelledby={labelId}
           onInputChange={setQuery}
-          onOpenChange={(open) => { if (!open) setQuery(""); }}
+          onOpenChange={(open) => {
+            if (!open) setQuery("");
+          }}
         >
-          <div className="flex">
-            <Input placeholder="Search keys or media…" className="h-11 px-3 rounded-l-lg bg-base-200 border border-base-content/30 min-w-0 w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" />
-            <Button aria-label="Show keys and media" className="rounded-r-lg bg-primary text-primary-content w-11 h-11 shrink-0 flex justify-center items-center rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent">
+          <div className="flex min-w-0">
+            <Input
+              placeholder="Search keys or media…"
+              className="h-10 min-w-0 w-full rounded-l-lg border border-base-content/15 bg-base-200 px-3 text-sm placeholder:text-base-content/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            />
+            <Button
+              aria-label="Show keys and media"
+              className="flex size-10 shrink-0 items-center justify-center rounded-r-lg border border-l-0 border-base-content/15 bg-primary text-primary-content rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"
+            >
               <ChevronDown className="size-4" aria-hidden="true" />
             </Button>
           </div>
-          <Popover className="w-[var(--trigger-width)] shadow-md text-base-content rounded border-base-content bg-base-100">
+          <Popover className="max-h-72 w-[var(--trigger-width)] max-w-[calc(100vw-2rem)] overflow-auto rounded-xl border border-base-content/10 bg-base-100 text-base-content shadow-xl">
             <ListBox
               items={usagePages}
-              className="block max-h-[30vh] min-h-[unset] overflow-auto p-2"
+              className="block max-h-64 min-h-[unset] overflow-auto p-1"
               selectionMode="single"
             >
-              {({ id, min, max }) => <UsageSection id={id} min={min} max={max} query={query} />}
+              {({ id, min, max }) => (
+                <UsageSection id={id} min={min} max={max} query={query} />
+              )}
             </ListBox>
           </Popover>
         </ComboBox>
-        <p className="text-sm">Type a key or media name to search.</p>
+        <p className="text-xs leading-5 text-base-content/55">
+          Type a key or media name to search.
+        </p>
       </div>
+
       <CheckboxGroup
         aria-label="Implicit Modifiers"
-        className="flex flex-col gap-2 min-w-0"
+        className="flex min-w-0 flex-col gap-1.5"
         value={mods}
         onChange={modifiersChanged}
       >
-        <Label className="font-semibold">Modifiers <span className="font-normal text-sm">(optional)</span></Label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <Label className="text-sm font-medium">
+          Modifiers{" "}
+          <span className="font-normal text-base-content/55">(optional)</span>
+        </Label>
+        <div className="grid grid-cols-2 gap-1.5">
           {all_mods.map((m) => (
             <Checkbox
               key={m}
               value={m.toLocaleString()}
-              className="cursor-pointer flex items-center justify-center gap-2 px-2 min-h-11 rounded-lg border border-base-content/30 bg-base-200 hover:border-primary rac-selected:bg-primary rac-selected:text-primary-content rac-selected:border-primary rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-offset-2 rac-focus-visible:outline-accent"
+              className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-base-content/15 bg-base-200 px-2 text-xs hover:border-primary rac-selected:border-primary rac-selected:bg-primary rac-selected:text-primary-content rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-offset-2 rac-focus-visible:outline-accent"
             >
-              {({ isSelected }) => <><span aria-hidden="true" className="w-4 text-center">{isSelected ? "✓" : "+"}</span>{mod_labels[m]}</>}
+              {({ isSelected }) => (
+                <>
+                  <span aria-hidden="true" className="w-3 text-center">
+                    {isSelected ? "✓" : "+"}
+                  </span>
+                  {mod_labels[m]}
+                </>
+              )}
             </Checkbox>
           ))}
         </div>
-        <p className="text-sm">Highlighted modifiers are included in the binding.</p>
+        <p className="text-xs leading-5 text-base-content/55">
+          Highlighted modifiers are included in the binding.
+        </p>
       </CheckboxGroup>
     </div>
   );

@@ -9,7 +9,7 @@ export const HidUsageLabel = ({ hid_usage }: HidUsageLabelProps) => {
 
   return (
     <span
-      className="line-clamp-2 break-all text-xs leading-[14px]"
+      className="line-clamp-2 break-all text-[10px] leading-[12px]"
       aria-label={labels.long}
       title={labels.long}
     >
