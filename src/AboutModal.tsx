@@ -184,84 +184,95 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
       className="w-[min(92vw,64rem)]"
       onClose={onClose}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-xl font-semibold">About ZMK Studio</h2>
-          <p className="mt-1 text-sm leading-6 text-base-content/70">
-            The ZMK Project:{" "}
-            <ExternalLink href="https://zmk.dev/">website</ExternalLink>,{" "}
-            <ExternalLink href="https://github.com/zmkfirmware/zmk/issues/">
-              GitHub Issues
-            </ExternalLink>
-            ,{" "}
-            <ExternalLink href="https://zmk.dev/community/discord/invite">
-              Discord Server
-            </ExternalLink>
+      {/* Children render only while open: a closed <dialog> still makes
+          Chromium download its <img>s, which cost ~530 kB on every load. */}
+      {open && (
+        <>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="text-xl font-semibold">About ZMK Studio</h2>
+            <p className="mt-1 text-sm leading-6 text-base-content/70">
+              The ZMK Project:{" "}
+              <ExternalLink href="https://zmk.dev/">website</ExternalLink>,{" "}
+              <ExternalLink href="https://github.com/zmkfirmware/zmk/issues/">
+                GitHub Issues
+              </ExternalLink>
+              ,{" "}
+              <ExternalLink href="https://zmk.dev/community/discord/invite">
+                Discord Server
+              </ExternalLink>
+            </p>
+          </div>
+          <button
+            className="shrink-0 rounded-lg bg-base-200 px-3 py-1.5 text-sm hover:bg-base-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
+        <div className="mt-4 flex flex-col gap-2 text-sm leading-6 text-base-content/80">
+          <p>
+            Curve E Keymap Editor is a web-only fork of ZMK Studio, primarily used
+            with Curve E. Other keyboards with compatible ZMK Studio firmware and
+            browser USB/BLE support can also use the editor. The upstream project
+            and its sponsors are acknowledged below.
+          </p>
+          <p>
+            ZMK Studio is made possible thanks to the generous donation of time
+            from our contributors, as well as the financial sponsorship from the
+            following vendors:
           </p>
         </div>
-        <button
-          className="shrink-0 rounded-lg bg-base-200 px-3 py-1.5 text-sm hover:bg-base-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          onClick={onClose}
-        >
-          Close
-        </button>
-      </div>
-      <div className="mt-4 flex flex-col gap-2 text-sm leading-6 text-base-content/80">
-        <p>
-          Curve E Keymap Editor is a web-only fork of ZMK Studio, primarily used
-          with Curve E. Other keyboards with compatible ZMK Studio firmware and
-          browser USB/BLE support can also use the editor. The upstream project
-          and its sponsors are acknowledged below.
-        </p>
-        <p>
-          ZMK Studio is made possible thanks to the generous donation of time
-          from our contributors, as well as the financial sponsorship from the
-          following vendors:
-        </p>
-      </div>
-      <div className="mt-4 grid auto-rows-auto grid-cols-[auto_minmax(min-content,1fr)] items-center justify-items-center gap-2">
-        {sponsors.map((s) => {
-          const heightVariants = {
-            [SponsorSize.Large]: "h-16",
-            [SponsorSize.Medium]: "h-12",
-            [SponsorSize.Small]: "h-8",
-          };
+        <div className="mt-4 grid auto-rows-auto grid-cols-[auto_minmax(min-content,1fr)] items-center justify-items-center gap-2">
+          {sponsors.map((s) => {
+            const heightVariants = {
+              [SponsorSize.Large]: "h-16",
+              [SponsorSize.Medium]: "h-12",
+              [SponsorSize.Small]: "h-8",
+            };
 
-          return (
-            <React.Fragment key={s.level}>
-              <label>{s.level}</label>
-              <div
-                className={`grid grid-rows-1 gap-x-1 auto-cols-fr grid-flow-col justify-items-center items-center ${
-                  heightVariants[s.size]
-                }`}
-              >
-                {s.vendors.map((v) => {
-                  const maxSizeVariants = {
-                    [SponsorSize.Large]: "max-h-16",
-                    [SponsorSize.Medium]: "max-h-12",
-                    [SponsorSize.Small]: "max-h-8",
-                  };
+            return (
+              <React.Fragment key={s.level}>
+                <label>{s.level}</label>
+                <div
+                  className={`grid grid-rows-1 gap-x-1 auto-cols-fr grid-flow-col justify-items-center items-center ${
+                    heightVariants[s.size]
+                  }`}
+                >
+                  {s.vendors.map((v) => {
+                    const maxSizeVariants = {
+                      [SponsorSize.Large]: "max-h-16",
+                      [SponsorSize.Medium]: "max-h-12",
+                      [SponsorSize.Small]: "max-h-8",
+                    };
 
-                  return (
-                    <a key={v.name} href={v.url} target="_blank">
-                      <picture aria-label={v.name}>
-                        {v.darkModeImg && (
-                          <source
+                    return (
+                      <a key={v.name} href={v.url} target="_blank">
+                        <picture aria-label={v.name}>
+                          {v.darkModeImg && (
+                            <source
+                              className={maxSizeVariants[s.size]}
+                              srcSet={v.darkModeImg}
+                              media="(prefers-color-scheme: dark)"
+                            />
+                          )}
+                          <img
                             className={maxSizeVariants[s.size]}
-                            srcSet={v.darkModeImg}
-                            media="(prefers-color-scheme: dark)"
+                            src={v.img}
+                            loading="lazy"
+                            decoding="async"
                           />
-                        )}
-                        <img className={maxSizeVariants[s.size]} src={v.img} />
-                      </picture>
-                    </a>
-                  );
-                })}
-              </div>
-            </React.Fragment>
-          );
-        })}
-      </div>
+                        </picture>
+                      </a>
+                    );
+                  })}
+                </div>
+              </React.Fragment>
+            );
+          })}
+        </div>
+        </>
+      )}
     </GenericModal>
   );
 };
