@@ -1,0 +1,201 @@
+{
+  "builds": [
+    {
+      "run": 1,
+      "rc": 0,
+      "wall_s": 6.75,
+      "vite_ms": 3460.0,
+      "maxrss_children_mb": 632.5
+    },
+    {
+      "run": 2,
+      "rc": 0,
+      "wall_s": 6.1,
+      "vite_ms": 3050.0,
+      "maxrss_children_mb": 632.5
+    },
+    {
+      "run": 3,
+      "rc": 0,
+      "wall_s": 6.01,
+      "vite_ms": 3030.0,
+      "maxrss_children_mb": 632.5
+    }
+  ],
+  "files": [
+    {
+      "path": "dist/Inter.woff2",
+      "bytes": 88540,
+      "gzip9_bytes": 88588
+    },
+    {
+      "path": "dist/assets/cannonkeys-DTghCqxp.png",
+      "bytes": 39568,
+      "gzip9_bytes": 37747
+    },
+    {
+      "path": "dist/assets/cannonkeys-dark-mode-CrPdj-ly.png",
+      "bytes": 35430,
+      "gzip9_bytes": 33969
+    },
+    {
+      "path": "dist/assets/deskhero-6eh6y72i.webp",
+      "bytes": 13364,
+      "gzip9_bytes": 10585
+    },
+    {
+      "path": "dist/assets/deskhero-dark-mode-tKSF8UnD.webp",
+      "bytes": 13702,
+      "gzip9_bytes": 10788
+    },
+    {
+      "path": "dist/assets/index-DdlGK8-A.js",
+      "bytes": 733914,
+      "gzip9_bytes": 202328
+    },
+    {
+      "path": "dist/assets/index-y9kyISR8.css",
+      "bytes": 36898,
+      "gzip9_bytes": 7297
+    },
+    {
+      "path": "dist/assets/keebio-DuhgnoCD.avif",
+      "bytes": 12891,
+      "gzip9_bytes": 12549
+    },
+    {
+      "path": "dist/assets/keebmaker-C63WSxeB.png",
+      "bytes": 21316,
+      "gzip9_bytes": 21344
+    },
+    {
+      "path": "dist/assets/keebmaker-dark-mode-rG7ruqz6.png",
+      "bytes": 34815,
+      "gzip9_bytes": 34351
+    },
+    {
+      "path": "dist/assets/keycapsss-COsS9paV.png",
+      "bytes": 16750,
+      "gzip9_bytes": 16453
+    },
+    {
+      "path": "dist/assets/keycapsss-dark-mode-D3hWJ2vy.png",
+      "bytes": 41511,
+      "gzip9_bytes": 40602
+    },
+    {
+      "path": "dist/assets/keychron-BliDoALq.png",
+      "bytes": 7678,
+      "gzip9_bytes": 7602
+    },
+    {
+      "path": "dist/assets/keychron-dark-mode-Bd5YLk7M.png",
+      "bytes": 10890,
+      "gzip9_bytes": 8345
+    },
+    {
+      "path": "dist/assets/kinesis-DRydTOzY.png",
+      "bytes": 52727,
+      "gzip9_bytes": 48056
+    },
+    {
+      "path": "dist/assets/kinesis-dark-mode-pcYoeis2.png",
+      "bytes": 52973,
+      "gzip9_bytes": 49026
+    },
+    {
+      "path": "dist/assets/littlekeyboards-BStNK06R.avif",
+      "bytes": 4826,
+      "gzip9_bytes": 4459
+    },
+    {
+      "path": "dist/assets/mechlovin-dark-mode-BeKq9i-u.png",
+      "bytes": 127777,
+      "gzip9_bytes": 116853
+    },
+    {
+      "path": "dist/assets/mechloving-DLCo2Lp1.png",
+      "bytes": 126112,
+      "gzip9_bytes": 113121
+    },
+    {
+      "path": "dist/assets/mekibo-WQtoXzsd.png",
+      "bytes": 139155,
+      "gzip9_bytes": 135067
+    },
+    {
+      "path": "dist/assets/mekibo-dark-mode-BHX4nlxq.png",
+      "bytes": 152653,
+      "gzip9_bytes": 149379
+    },
+    {
+      "path": "dist/assets/mode-dark-mode-CgJuuA68.png",
+      "bytes": 7475,
+      "gzip9_bytes": 7484
+    },
+    {
+      "path": "dist/assets/mode-u9--4bmy.png",
+      "bytes": 8241,
+      "gzip9_bytes": 8201
+    },
+    {
+      "path": "dist/assets/niceandtyperactive-Nyt-M3dM.png",
+      "bytes": 22258,
+      "gzip9_bytes": 17496
+    },
+    {
+      "path": "dist/assets/niceandtyperactive-dark-mode-CSKTDLq3.png",
+      "bytes": 19749,
+      "gzip9_bytes": 16660
+    },
+    {
+      "path": "dist/assets/phasebyte-Cn95anrS.png",
+      "bytes": 22538,
+      "gzip9_bytes": 19602
+    },
+    {
+      "path": "dist/assets/splitkb-B8oyJSmu.png",
+      "bytes": 41688,
+      "gzip9_bytes": 37575
+    },
+    {
+      "path": "dist/assets/splitkb-dark-mode-BwFBsOlY.png",
+      "bytes": 47884,
+      "gzip9_bytes": 44002
+    },
+    {
+      "path": "dist/index.html",
+      "bytes": 471,
+      "gzip9_bytes": 318
+    },
+    {
+      "path": "dist/zmk.svg",
+      "bytes": 843,
+      "gzip9_bytes": 467
+    }
+  ],
+  "totals": {
+    "dist_bytes": 1934637,
+    "dist_gzip9_bytes": 1300314,
+    "file_count": 30,
+    "js": {
+      "path": "dist/assets/index-DdlGK8-A.js",
+      "bytes": 733914,
+      "gzip9_bytes": 202328
+    },
+    "css": {
+      "path": "dist/assets/index-y9kyISR8.css",
+      "bytes": 36898,
+      "gzip9_bytes": 7297
+    },
+    "image_bytes": 1073971,
+    "image_count": 25,
+    "js_chunks": [
+      {
+        "path": "dist/assets/index-DdlGK8-A.js",
+        "bytes": 733914,
+        "gzip9_bytes": 202328
+      }
+    ]
+  }
+}

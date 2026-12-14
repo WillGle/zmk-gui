@@ -1,0 +1,4130 @@
+{
+  "url": "http://127.0.0.1:4173/#/",
+  "browserVersion": "158.0.8127.107",
+  "runs": {
+    "cold": 15,
+    "warmup": 2,
+    "cpu4x": 5,
+    "warm": 5,
+    "mobile": 5
+  },
+  "at": "2026-12-14T21:57:42.316Z",
+  "cold": [
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 1.900000000372529,
+      "domContentLoaded": 100.40000000037253,
+      "load": 100.59999999962747,
+      "domInteractive": 12,
+      "duration": 100.59999999962747,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.40000000037252903,
+      "dns": 0,
+      "requestStart": 1.299999998882413,
+      "responseStart": 1.900000000372529,
+      "responseEnd": 2.400000000372529,
+      "fcp": 140,
+      "fp": 140,
+      "lcp": {
+        "start": 140,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 140,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 137.7999999988824,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982657,
+        "total": 4099797,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.80000000074506,
+          "start": 6.599999999627471,
+          "respEnd": 41.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.299999998882413,
+          "start": 6.900000000372529,
+          "respEnd": 15.199999999254942,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.900000000372529,
+          "start": 111,
+          "respEnd": 113.90000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 12.699999999254942,
+          "start": 112.90000000037253,
+          "respEnd": 125.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.200000001117587,
+          "start": 127.19999999925494,
+          "respEnd": 129.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 102,
+      "wallSettledMs": 2114
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.199999999254942,
+      "domContentLoaded": 110.90000000037253,
+      "load": 111.19999999925494,
+      "domInteractive": 12.699999999254942,
+      "duration": 111.19999999925494,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.400000000372529,
+      "responseStart": 2.199999999254942,
+      "responseEnd": 2.599999999627471,
+      "fcp": 160,
+      "fp": 160,
+      "lcp": {
+        "start": 160,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 160,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 154.90000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 59.5,
+          "dur": 52
+        }
+      ],
+      "longtaskTotal": 52,
+      "events": [],
+      "mem": {
+        "used": 2984564,
+        "total": 4099796,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 35.59999999962747,
+          "start": 7.5,
+          "respEnd": 43.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.599999999627471,
+          "start": 7.900000000372529,
+          "respEnd": 16.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.400000000372529,
+          "start": 126.19999999925494,
+          "respEnd": 129.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 13.399999998509884,
+          "start": 128.80000000074506,
+          "respEnd": 142.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.100000001490116,
+          "start": 144.19999999925494,
+          "respEnd": 146.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 114,
+      "wallSettledMs": 2127
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 1.900000000372529,
+      "domContentLoaded": 109.20000000111759,
+      "load": 109.5,
+      "domInteractive": 12.300000000745058,
+      "duration": 109.5,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.400000000372529,
+      "responseStart": 1.900000000372529,
+      "responseEnd": 2.400000000372529,
+      "fcp": 160,
+      "fp": 160,
+      "lcp": {
+        "start": 160,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 160,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 152.90000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982654,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.90000000037253,
+          "start": 6.800000000745058,
+          "respEnd": 41.70000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 9.799999998882413,
+          "start": 7.100000001490116,
+          "respEnd": 16.90000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3,
+          "start": 125.30000000074506,
+          "respEnd": 128.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 12.699999999254942,
+          "start": 128.10000000149012,
+          "respEnd": 140.80000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2,
+          "start": 142.30000000074506,
+          "respEnd": 144.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 113,
+      "wallSettledMs": 2127
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 1.900000000372529,
+      "domContentLoaded": 105.5,
+      "load": 105.80000000074506,
+      "domInteractive": 14.099999999627471,
+      "duration": 105.80000000074506,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.400000000372529,
+      "responseStart": 1.900000000372529,
+      "responseEnd": 2.400000000372529,
+      "fcp": 152,
+      "fp": 152,
+      "lcp": {
+        "start": 152,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 152,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 151.5,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982634,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.30000000074506,
+          "start": 9.5,
+          "respEnd": 43.80000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.199999999254942,
+          "start": 9.800000000745058,
+          "respEnd": 18,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 4.200000001117587,
+          "start": 119.5,
+          "respEnd": 123.70000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 16.5,
+          "start": 122.5,
+          "respEnd": 139,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.200000001117587,
+          "start": 141.59999999962747,
+          "respEnd": 143.80000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 107,
+      "wallSettledMs": 2119
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2,
+      "domContentLoaded": 104.10000000149012,
+      "load": 104.20000000111759,
+      "domInteractive": 11,
+      "duration": 104.20000000111759,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.6000000014901161,
+      "dns": 0,
+      "requestStart": 1.5,
+      "responseStart": 2,
+      "responseEnd": 2.400000000372529,
+      "fcp": 148,
+      "fp": 148,
+      "lcp": {
+        "start": 148,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 148,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 144.40000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982646,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 35.40000000037253,
+          "start": 6.300000000745058,
+          "respEnd": 41.70000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 9.200000001117587,
+          "start": 6.5,
+          "respEnd": 15.700000001117587,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.200000001117587,
+          "start": 116.40000000037253,
+          "respEnd": 119.60000000149012,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 12.900000000372529,
+          "start": 118.80000000074506,
+          "respEnd": 131.7000000011176,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.299999998882413,
+          "start": 133.2000000011176,
+          "respEnd": 135.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 106,
+      "wallSettledMs": 2115
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.099999999627471,
+      "domContentLoaded": 101.59999999962747,
+      "load": 101.80000000074506,
+      "domInteractive": 13.400000000372529,
+      "duration": 101.80000000074506,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.5,
+      "responseStart": 2.099999999627471,
+      "responseEnd": 2.5,
+      "fcp": 140,
+      "fp": 140,
+      "lcp": {
+        "start": 140,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 140,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 140,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2981390,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.30000000074506,
+          "start": 8.599999999627471,
+          "respEnd": 42.90000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.5,
+          "start": 8.900000000372529,
+          "respEnd": 17.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.299999998882413,
+          "start": 112.90000000037253,
+          "respEnd": 116.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 12.5,
+          "start": 115.90000000037253,
+          "respEnd": 128.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.099999999627471,
+          "start": 130.09999999962747,
+          "respEnd": 132.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 104,
+      "wallSettledMs": 2116
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 1.8999999985098839,
+      "domContentLoaded": 110.19999999925494,
+      "load": 110.5,
+      "domInteractive": 12.399999998509884,
+      "duration": 110.5,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.3999999985098839,
+      "dns": 0,
+      "requestStart": 1.3999999985098839,
+      "responseStart": 1.8999999985098839,
+      "responseEnd": 2.5,
+      "fcp": 164,
+      "fp": 164,
+      "lcp": {
+        "start": 164,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 164,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 158.89999999850988,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 59.19999999925494,
+          "dur": 51
+        }
+      ],
+      "longtaskTotal": 51,
+      "events": [],
+      "mem": {
+        "used": 2984593,
+        "total": 4099797,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.30000000074506,
+          "start": 6.899999998509884,
+          "respEnd": 41.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 9.100000001490116,
+          "start": 7.399999998509884,
+          "respEnd": 16.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.399999998509884,
+          "start": 126.5,
+          "respEnd": 128.89999999850988,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 14.900000000372529,
+          "start": 128.89999999850988,
+          "respEnd": 143.7999999988824,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.099999999627471,
+          "start": 145.69999999925494,
+          "respEnd": 147.7999999988824,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 112,
+      "wallSettledMs": 2124
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.099999999627471,
+      "domContentLoaded": 101.29999999888241,
+      "load": 101.5,
+      "domInteractive": 11.799999998882413,
+      "duration": 101.5,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.599999999627471,
+      "dns": 0,
+      "requestStart": 1.5,
+      "responseStart": 2.099999999627471,
+      "responseEnd": 2.5,
+      "fcp": 144,
+      "fp": 144,
+      "lcp": {
+        "start": 144,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 144,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 140.59999999962747,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982701,
+        "total": 4099797,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.90000000037253,
+          "start": 6.699999999254942,
+          "respEnd": 41.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 9.199999999254942,
+          "start": 7,
+          "respEnd": 16.199999999254942,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.300000000745058,
+          "start": 113.19999999925494,
+          "respEnd": 116.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 12.200000001117587,
+          "start": 115.69999999925494,
+          "respEnd": 127.90000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.5,
+          "start": 129.7999999988824,
+          "respEnd": 132.2999999988824,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 103,
+      "wallSettledMs": 2114
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2,
+      "domContentLoaded": 104.29999999888241,
+      "load": 104.5,
+      "domInteractive": 11.699999999254942,
+      "duration": 104.5,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.599999999627471,
+      "dns": 0,
+      "requestStart": 1.400000000372529,
+      "responseStart": 2,
+      "responseEnd": 2.5,
+      "fcp": 148,
+      "fp": 148,
+      "lcp": {
+        "start": 148,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 148,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 145.90000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982682,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.59999999962747,
+          "start": 6.5,
+          "respEnd": 41.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.900000000372529,
+          "start": 6.799999998882413,
+          "respEnd": 15.699999999254942,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.5,
+          "start": 117.79999999888241,
+          "respEnd": 121.29999999888241,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 12.800000000745058,
+          "start": 120.59999999962747,
+          "respEnd": 133.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2,
+          "start": 135,
+          "respEnd": 137,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 108,
+      "wallSettledMs": 2122
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.099999999627471,
+      "domContentLoaded": 106.69999999925494,
+      "load": 106.89999999850988,
+      "domInteractive": 11.599999999627471,
+      "duration": 106.89999999850988,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.299999998882413,
+      "responseStart": 2.099999999627471,
+      "responseEnd": 2.599999999627471,
+      "fcp": 152,
+      "fp": 152,
+      "lcp": {
+        "start": 152,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 152,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 149.5,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2981550,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 35.59999999962747,
+          "start": 6.5,
+          "respEnd": 42.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.700000001117587,
+          "start": 6.799999998882413,
+          "respEnd": 15.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 4,
+          "start": 120.09999999962747,
+          "respEnd": 124.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 13.199999999254942,
+          "start": 123.19999999925494,
+          "respEnd": 136.39999999850988,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.099999999627471,
+          "start": 138,
+          "respEnd": 140.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 111,
+      "wallSettledMs": 2122
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.400000000372529,
+      "domContentLoaded": 89,
+      "load": 89.20000000111759,
+      "domInteractive": 13.100000001490116,
+      "duration": 89.20000000111759,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.6000000014901161,
+      "dns": 0,
+      "requestStart": 1.700000001117587,
+      "responseStart": 2.400000000372529,
+      "responseEnd": 2.800000000745058,
+      "fcp": 120,
+      "fp": 120,
+      "lcp": {
+        "start": 120,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 120,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 122.40000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982670,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 28.09999999962747,
+          "start": 7.300000000745058,
+          "respEnd": 35.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.699999999254942,
+          "start": 7.600000001490116,
+          "respEnd": 16.300000000745058,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.200000001117587,
+          "start": 97,
+          "respEnd": 99.20000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 7.800000000745058,
+          "start": 98.40000000037253,
+          "respEnd": 106.20000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 1.800000000745058,
+          "start": 109.5,
+          "respEnd": 111.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 91,
+      "wallSettledMs": 2100
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.5,
+      "domContentLoaded": 113,
+      "load": 113.30000000074506,
+      "domInteractive": 12.200000001117587,
+      "duration": 113.30000000074506,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.8000000007450581,
+      "dns": 0,
+      "requestStart": 1.800000000745058,
+      "responseStart": 2.5,
+      "responseEnd": 3,
+      "fcp": 156,
+      "fp": 156,
+      "lcp": {
+        "start": 156,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 156,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 156.7000000011176,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 60.600000001490116,
+          "dur": 53
+        }
+      ],
+      "longtaskTotal": 53,
+      "events": [],
+      "mem": {
+        "used": 2984498,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 35.20000000111759,
+          "start": 7,
+          "respEnd": 42.20000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 9.099999999627471,
+          "start": 7.300000000745058,
+          "respEnd": 16.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.400000000372529,
+          "start": 126.80000000074506,
+          "respEnd": 129.2000000011176,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 14.600000001490116,
+          "start": 129,
+          "respEnd": 143.60000000149012,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.099999999627471,
+          "start": 145.2000000011176,
+          "respEnd": 147.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 117,
+      "wallSettledMs": 2128
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.300000000745058,
+      "domContentLoaded": 116.69999999925494,
+      "load": 116.90000000037253,
+      "domInteractive": 11.900000000372529,
+      "duration": 116.90000000037253,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.599999999627471,
+      "dns": 0,
+      "requestStart": 1.599999999627471,
+      "responseStart": 2.300000000745058,
+      "responseEnd": 2.800000000745058,
+      "fcp": 164,
+      "fp": 164,
+      "lcp": {
+        "start": 164,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 164,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 161.19999999925494,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 59,
+          "dur": 58
+        }
+      ],
+      "longtaskTotal": 58,
+      "events": [],
+      "mem": {
+        "used": 2984501,
+        "total": 4099797,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 33.40000000037253,
+          "start": 7,
+          "respEnd": 40.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.199999999254942,
+          "start": 7.300000000745058,
+          "respEnd": 15.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.199999999254942,
+          "start": 133,
+          "respEnd": 135.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 13.5,
+          "start": 135.19999999925494,
+          "respEnd": 148.69999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.300000000745058,
+          "start": 150.5,
+          "respEnd": 152.80000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 119,
+      "wallSettledMs": 2134
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 1.900000000372529,
+      "domContentLoaded": 104.09999999962747,
+      "load": 104.30000000074506,
+      "domInteractive": 13.099999999627471,
+      "duration": 104.30000000074506,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.400000000372529,
+      "responseStart": 1.900000000372529,
+      "responseEnd": 2.5,
+      "fcp": 144,
+      "fp": 144,
+      "lcp": {
+        "start": 144,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 144,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 142.40000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982694,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 33.5,
+          "start": 8.200000001117587,
+          "respEnd": 41.70000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.400000000372529,
+          "start": 8.400000000372529,
+          "respEnd": 16.800000000745058,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.799999998882413,
+          "start": 114.80000000074506,
+          "respEnd": 117.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 12.799999998882413,
+          "start": 116.80000000074506,
+          "respEnd": 129.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.400000000372529,
+          "start": 131.30000000074506,
+          "respEnd": 133.7000000011176,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 106,
+      "wallSettledMs": 2118
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.300000000745058,
+      "domContentLoaded": 108.90000000037253,
+      "load": 109.19999999925494,
+      "domInteractive": 13.099999999627471,
+      "duration": 109.19999999925494,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.599999999627471,
+      "dns": 0,
+      "requestStart": 1.599999999627471,
+      "responseStart": 2.300000000745058,
+      "responseEnd": 2.699999999254942,
+      "fcp": 152,
+      "fp": 152,
+      "lcp": {
+        "start": 152,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 152,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 150.19999999925494,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982706,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 35.29999999888241,
+          "start": 7.900000000372529,
+          "respEnd": 43.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.5,
+          "start": 8.199999999254942,
+          "respEnd": 16.699999999254942,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.5,
+          "start": 120.69999999925494,
+          "respEnd": 123.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 13,
+          "start": 122.59999999962747,
+          "respEnd": 135.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.400000000372529,
+          "start": 137.69999999925494,
+          "respEnd": 140.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cold",
+      "wallLoadMs": 112,
+      "wallSettledMs": 2120
+    }
+  ],
+  "cpu4x": [
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.199999999254942,
+      "domContentLoaded": 249.40000000037253,
+      "load": 250,
+      "domInteractive": 43.30000000074506,
+      "duration": 250,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.599999999627471,
+      "dns": 0,
+      "requestStart": 1.5,
+      "responseStart": 2.199999999254942,
+      "responseEnd": 2.599999999627471,
+      "fcp": 376,
+      "fp": 376,
+      "lcp": {
+        "start": 376,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 376,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 396.40000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 70.09999999962747,
+          "dur": 180
+        }
+      ],
+      "longtaskTotal": 180,
+      "events": [],
+      "mem": {
+        "used": 2984566,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 36.20000000111759,
+          "start": 14.099999999627471,
+          "respEnd": 50.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 7.699999999254942,
+          "start": 15.300000000745058,
+          "respEnd": 23,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.799999998882413,
+          "start": 299.40000000037253,
+          "respEnd": 303.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 51.5,
+          "start": 308.5,
+          "respEnd": 360,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.800000000745058,
+          "start": 403.19999999925494,
+          "respEnd": 406,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cpu4x",
+      "wallLoadMs": 252,
+      "wallSettledMs": 2273
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 1.8999999985098839,
+      "domContentLoaded": 189.5,
+      "load": 190.09999999962747,
+      "domInteractive": 43.399999998509884,
+      "duration": 190.09999999962747,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.299999998882413,
+      "responseStart": 1.8999999985098839,
+      "responseEnd": 2.299999998882413,
+      "fcp": 296,
+      "fp": 296,
+      "lcp": {
+        "start": 296,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 296,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 312.3999999985099,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 57.5,
+          "dur": 133
+        }
+      ],
+      "longtaskTotal": 133,
+      "events": [],
+      "mem": {
+        "used": 2984649,
+        "total": 4099797,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 27.800000000745058,
+          "start": 14.299999998882413,
+          "respEnd": 42.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 6.800000000745058,
+          "start": 15.199999999254942,
+          "respEnd": 22,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.800000000745058,
+          "start": 228.2999999988824,
+          "respEnd": 231.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 43.30000000074506,
+          "start": 234.7999999988824,
+          "respEnd": 278.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.200000001117587,
+          "start": 295.2999999988824,
+          "respEnd": 297.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cpu4x",
+      "wallLoadMs": 191,
+      "wallSettledMs": 2212
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 1.8999999985098839,
+      "domContentLoaded": 271.59999999962747,
+      "load": 272.8999999985099,
+      "domInteractive": 45.79999999888241,
+      "duration": 272.8999999985099,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.299999998882413,
+      "responseStart": 1.8999999985098839,
+      "responseEnd": 2.299999998882413,
+      "fcp": 408,
+      "fp": 408,
+      "lcp": {
+        "start": 408,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 408,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 428.09999999962747,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 75.5,
+          "dur": 198
+        },
+        {
+          "start": 279.5,
+          "dur": 50
+        }
+      ],
+      "longtaskTotal": 248,
+      "events": [],
+      "mem": {
+        "used": 2984619,
+        "total": 4099799,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 36.09999999962747,
+          "start": 17.59999999962747,
+          "respEnd": 53.69999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.900000000372529,
+          "start": 18.699999999254942,
+          "respEnd": 27.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.200000001117587,
+          "start": 329.8999999985099,
+          "respEnd": 333.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 48.20000000111759,
+          "start": 338.7999999988824,
+          "respEnd": 387,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.200000001117587,
+          "start": 434.2999999988824,
+          "respEnd": 437.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cpu4x",
+      "wallLoadMs": 275,
+      "wallSettledMs": 2294
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.300000000745058,
+      "domContentLoaded": 260.59999999962747,
+      "load": 262.59999999962747,
+      "domInteractive": 46.90000000037253,
+      "duration": 262.59999999962747,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.599999999627471,
+      "dns": 0,
+      "requestStart": 1.599999999627471,
+      "responseStart": 2.300000000745058,
+      "responseEnd": 2.599999999627471,
+      "fcp": 396,
+      "fp": 396,
+      "lcp": {
+        "start": 396,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 396,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 419.90000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 74.90000000037253,
+          "dur": 189
+        },
+        {
+          "start": 268.80000000074506,
+          "dur": 55
+        }
+      ],
+      "longtaskTotal": 244,
+      "events": [],
+      "mem": {
+        "used": 2984693,
+        "total": 4099797,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.69999999925494,
+          "start": 17.90000000037253,
+          "respEnd": 52.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.400000000372529,
+          "start": 19.09999999962747,
+          "respEnd": 27.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.300000000745058,
+          "start": 324.09999999962747,
+          "respEnd": 326.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 50.40000000037253,
+          "start": 330.30000000074506,
+          "respEnd": 380.7000000011176,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.199999999254942,
+          "start": 424.80000000074506,
+          "respEnd": 427,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cpu4x",
+      "wallLoadMs": 264,
+      "wallSettledMs": 2286
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.099999999627471,
+      "domContentLoaded": 259.3999999985099,
+      "load": 260.19999999925494,
+      "domInteractive": 43.09999999962747,
+      "duration": 260.19999999925494,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.5,
+      "responseStart": 2.099999999627471,
+      "responseEnd": 2.5,
+      "fcp": 388,
+      "fp": 388,
+      "lcp": {
+        "start": 388,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 388,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 408.69999999925494,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [
+        {
+          "start": 72.29999999888241,
+          "dur": 189
+        }
+      ],
+      "longtaskTotal": 189,
+      "events": [],
+      "mem": {
+        "used": 2984582,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 36.899999998509884,
+          "start": 16,
+          "respEnd": 52.899999998509884,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 10.300000000745058,
+          "start": 17.699999999254942,
+          "respEnd": 28,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.700000001117587,
+          "start": 314.8999999985099,
+          "respEnd": 317.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 48.09999999962747,
+          "start": 322,
+          "respEnd": 370.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.800000000745058,
+          "start": 415.8999999985099,
+          "respEnd": 419.69999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "desktop-cpu4x",
+      "wallLoadMs": 261,
+      "wallSettledMs": 2286
+    }
+  ],
+  "warm": [
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.099999999627471,
+      "domContentLoaded": 102.29999999888241,
+      "load": 102.5,
+      "domInteractive": 12.699999999254942,
+      "duration": 102.5,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.5,
+      "responseStart": 2.099999999627471,
+      "responseEnd": 2.699999999254942,
+      "fcp": 148,
+      "fp": 148,
+      "lcp": {
+        "start": 148,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 148,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 143.09999999962747,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 2982618,
+        "total": 4099798,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 35.09999999962747,
+          "start": 7.900000000372529,
+          "respEnd": 43,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.5,
+          "start": 8.199999999254942,
+          "respEnd": 16.699999999254942,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.899999998509884,
+          "start": 115.40000000037253,
+          "respEnd": 118.29999999888241,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 14.900000000372529,
+          "start": 118,
+          "respEnd": 132.90000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.400000000372529,
+          "start": 135.2999999988824,
+          "respEnd": 137.69999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "warm-0",
+      "wallLoadMs": 104,
+      "wallSettledMs": 1616
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 3.099999999627471,
+      "domContentLoaded": 61.09999999962747,
+      "load": 61.29999999888241,
+      "domInteractive": 13.699999999254942,
+      "duration": 61.29999999888241,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 1.599999999627471,
+      "dns": 0,
+      "requestStart": 2.399999998509884,
+      "responseStart": 3.099999999627471,
+      "responseEnd": 3.599999999627471,
+      "fcp": 80,
+      "fp": 80,
+      "lcp": {
+        "start": 80,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 80,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 83,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 3800391,
+        "total": 5673635,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 28.600000001490116,
+          "start": 7.899999998509884,
+          "respEnd": 36.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 3.699999999254942,
+          "start": 8.199999999254942,
+          "respEnd": 11.899999998509884,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.400000000372529,
+          "start": 64.59999999962747,
+          "respEnd": 67,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 4.699999999254942,
+          "start": 65.59999999962747,
+          "respEnd": 70.29999999888241,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 1.900000000372529,
+          "start": 69.69999999925494,
+          "respEnd": 71.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "warm-1",
+      "wallLoadMs": 64,
+      "wallSettledMs": 1574
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 5.700000001117587,
+      "domContentLoaded": 66.80000000074506,
+      "load": 66.90000000037253,
+      "domInteractive": 18.300000000745058,
+      "duration": 66.90000000037253,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 2.800000000745058,
+      "dns": 0,
+      "requestStart": 4.599999999627471,
+      "responseStart": 5.700000001117587,
+      "responseEnd": 6.700000001117587,
+      "fcp": 84,
+      "fp": 84,
+      "lcp": {
+        "start": 84,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 84,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 91.59999999962747,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 4935063,
+        "total": 6984135,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 32.69999999925494,
+          "start": 12.200000001117587,
+          "respEnd": 44.90000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 3.599999999627471,
+          "start": 12.5,
+          "respEnd": 16.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.199999999254942,
+          "start": 69.90000000037253,
+          "respEnd": 72.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 4.5,
+          "start": 70.80000000074506,
+          "respEnd": 75.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 1.699999999254942,
+          "start": 75.30000000074506,
+          "respEnd": 77,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "warm-2",
+      "wallLoadMs": 71,
+      "wallSettledMs": 1580
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 4.099999999627471,
+      "domContentLoaded": 62,
+      "load": 62.20000000111759,
+      "domInteractive": 15.5,
+      "duration": 62.20000000111759,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 2,
+      "dns": 0,
+      "requestStart": 3.200000001117587,
+      "responseStart": 4.099999999627471,
+      "responseEnd": 4.800000000745058,
+      "fcp": 88,
+      "fp": 88,
+      "lcp": {
+        "start": 88,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 88,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 95.40000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 5730567,
+        "total": 8295207,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 29.700000001117587,
+          "start": 9.599999999627471,
+          "respEnd": 39.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 3.399999998509884,
+          "start": 9.700000001117587,
+          "respEnd": 13.099999999627471,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.200000001117587,
+          "start": 67.5,
+          "respEnd": 70.70000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 6.099999999627471,
+          "start": 69.30000000074506,
+          "respEnd": 75.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 1.599999999627471,
+          "start": 75.80000000074506,
+          "respEnd": 77.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "warm-3",
+      "wallLoadMs": 65,
+      "wallSettledMs": 1574
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 4.699999999254942,
+      "domContentLoaded": 66.59999999962747,
+      "load": 66.90000000037253,
+      "domInteractive": 17.59999999962747,
+      "duration": 66.90000000037253,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 2.300000000745058,
+      "dns": 0,
+      "requestStart": 3.699999999254942,
+      "responseStart": 4.699999999254942,
+      "responseEnd": 5.099999999627471,
+      "fcp": 92,
+      "fp": 92,
+      "lcp": {
+        "start": 92,
+        "size": 10013,
+        "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+      },
+      "lcpAll": [
+        {
+          "start": 92,
+          "size": 10013,
+          "el": "SPAN.mt-0.5.block:Test every key on your keyboard in the b"
+        }
+      ],
+      "cls": 0.0027994812011718755,
+      "shifts": [
+        {
+          "start": 87.40000000037253,
+          "value": 0.0027994812011718755
+        }
+      ],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 6676927,
+        "total": 9081419,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 30.09999999962747,
+          "start": 11.900000000372529,
+          "respEnd": 42,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 4.200000001117587,
+          "start": 12.099999999627471,
+          "respEnd": 16.300000000745058,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.199999999254942,
+          "start": 71,
+          "respEnd": 73.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 4.899999998509884,
+          "start": 72.30000000074506,
+          "respEnd": 77.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2,
+          "start": 77.30000000074506,
+          "respEnd": 79.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "warm-4",
+      "wallLoadMs": 71,
+      "wallSettledMs": 1580
+    }
+  ],
+  "mobile": [
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.199999999254942,
+      "domContentLoaded": 108.69999999925494,
+      "load": 109.09999999962747,
+      "domInteractive": 13.399999998509884,
+      "duration": 109.09999999962747,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.599999999627471,
+      "dns": 0,
+      "requestStart": 1.699999999254942,
+      "responseStart": 2.199999999254942,
+      "responseEnd": 2.699999999254942,
+      "fcp": 144,
+      "fp": 144,
+      "lcp": {
+        "start": 144,
+        "size": 16482,
+        "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+      },
+      "lcpAll": [
+        {
+          "start": 144,
+          "size": 16482,
+          "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+        }
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 3008508,
+        "total": 4099788,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 35.19999999925494,
+          "start": 11.599999999627471,
+          "respEnd": 46.79999999888241,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.600000001490116,
+          "start": 11.899999998509884,
+          "respEnd": 20.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 1.900000000372529,
+          "start": 121.69999999925494,
+          "respEnd": 123.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 11.099999999627471,
+          "start": 123.69999999925494,
+          "respEnd": 134.7999999988824,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.200000001117587,
+          "start": 136.7999999988824,
+          "respEnd": 139,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "mobile-cold",
+      "wallLoadMs": 110,
+      "wallSettledMs": 2120
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2,
+      "domContentLoaded": 110,
+      "load": 110.20000000111759,
+      "domInteractive": 12.700000001117587,
+      "duration": 110.20000000111759,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.5,
+      "responseStart": 2,
+      "responseEnd": 2.700000001117587,
+      "fcp": 148,
+      "fp": 148,
+      "lcp": {
+        "start": 148,
+        "size": 16482,
+        "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+      },
+      "lcpAll": [
+        {
+          "start": 148,
+          "size": 16482,
+          "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+        }
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 3009597,
+        "total": 4099789,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34,
+          "start": 10.900000000372529,
+          "respEnd": 44.90000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 9.099999999627471,
+          "start": 11.200000001117587,
+          "respEnd": 20.300000000745058,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.300000000745058,
+          "start": 120.90000000037253,
+          "respEnd": 123.20000000111759,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 14.400000000372529,
+          "start": 123,
+          "respEnd": 137.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.100000001490116,
+          "start": 139.59999999962747,
+          "respEnd": 141.7000000011176,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "mobile-cold",
+      "wallLoadMs": 112,
+      "wallSettledMs": 2120
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 3,
+      "domContentLoaded": 120.70000000111759,
+      "load": 120.90000000037253,
+      "domInteractive": 14.599999999627471,
+      "duration": 120.90000000037253,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.7000000011175871,
+      "dns": 0,
+      "requestStart": 2.099999999627471,
+      "responseStart": 3,
+      "responseEnd": 3.5,
+      "fcp": 160,
+      "fp": 160,
+      "lcp": {
+        "start": 160,
+        "size": 16482,
+        "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+      },
+      "lcpAll": [
+        {
+          "start": 160,
+          "size": 16482,
+          "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+        }
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [
+        {
+          "start": 70.40000000037253,
+          "dur": 50
+        }
+      ],
+      "longtaskTotal": 50,
+      "events": [],
+      "mem": {
+        "used": 3011849,
+        "total": 4099789,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 37.899999998509884,
+          "start": 12.700000001117587,
+          "respEnd": 50.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.099999999627471,
+          "start": 13.200000001117587,
+          "respEnd": 21.300000000745058,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2.5,
+          "start": 133.09999999962747,
+          "respEnd": 135.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 14.099999999627471,
+          "start": 135,
+          "respEnd": 149.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2,
+          "start": 151.09999999962747,
+          "respEnd": 153.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "mobile-cold",
+      "wallLoadMs": 123,
+      "wallSettledMs": 2136
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.199999999254942,
+      "domContentLoaded": 106.09999999962747,
+      "load": 106.30000000074506,
+      "domInteractive": 12.5,
+      "duration": 106.30000000074506,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.5,
+      "dns": 0,
+      "requestStart": 1.599999999627471,
+      "responseStart": 2.199999999254942,
+      "responseEnd": 2.699999999254942,
+      "fcp": 140,
+      "fp": 140,
+      "lcp": {
+        "start": 140,
+        "size": 16482,
+        "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+      },
+      "lcpAll": [
+        {
+          "start": 140,
+          "size": 16482,
+          "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+        }
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 3009600,
+        "total": 4099788,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.100000001490116,
+          "start": 10.699999999254942,
+          "respEnd": 44.80000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 8.5,
+          "start": 11,
+          "respEnd": 19.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.800000000745058,
+          "start": 117.5,
+          "respEnd": 121.30000000074506,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 11.300000000745058,
+          "start": 120.19999999925494,
+          "respEnd": 131.5,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 2,
+          "start": 136.19999999925494,
+          "respEnd": 138.19999999925494,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "mobile-cold",
+      "wallLoadMs": 108,
+      "wallSettledMs": 2121
+    },
+    {
+      "title": "Curve E — Keymap Editor",
+      "checkpoint": false,
+      "ttfb": 2.299999998882413,
+      "domContentLoaded": 106.79999999888241,
+      "load": 106.90000000037253,
+      "domInteractive": 13.099999999627471,
+      "duration": 106.90000000037253,
+      "redirect": 0,
+      "connect": 0,
+      "ssl": 0.40000000037252903,
+      "dns": 0,
+      "requestStart": 1.5,
+      "responseStart": 2.299999998882413,
+      "responseEnd": 2.699999999254942,
+      "fcp": 144,
+      "fp": 144,
+      "lcp": {
+        "start": 144,
+        "size": 16482,
+        "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+      },
+      "lcpAll": [
+        {
+          "start": 144,
+          "size": 16482,
+          "el": "P.mt-1.text-sm:Edits apply to the device as you make th"
+        }
+      ],
+      "cls": 0,
+      "shifts": [],
+      "longtasks": [],
+      "longtaskTotal": 0,
+      "events": [],
+      "mem": {
+        "used": 3008461,
+        "total": 4099789,
+        "limit": 4395630592
+      },
+      "resources": [
+        {
+          "name": "index-CP6FChTa.js",
+          "url": "http://127.0.0.1:4173/assets/index-CP6FChTa.js",
+          "type": "script",
+          "transfer": 123412,
+          "decoded": 425800,
+          "encoded": 123112,
+          "dur": 34.59999999962747,
+          "start": 11.5,
+          "respEnd": 46.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "index-D3s_znvG.css",
+          "url": "http://127.0.0.1:4173/assets/index-D3s_znvG.css",
+          "type": "link",
+          "transfer": 7614,
+          "decoded": 36914,
+          "encoded": 7314,
+          "dur": 9.700000001117587,
+          "start": 11.699999999254942,
+          "respEnd": 21.40000000037253,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "img",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 3.099999999627471,
+          "start": 119.5,
+          "respEnd": 122.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "Inter-DdHKhUmF.woff2",
+          "url": "http://127.0.0.1:4173/assets/Inter-DdHKhUmF.woff2",
+          "type": "css",
+          "transfer": 88840,
+          "decoded": 88540,
+          "encoded": 88540,
+          "dur": 11.800000000745058,
+          "start": 121.79999999888241,
+          "respEnd": 133.59999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        },
+        {
+          "name": "zmk.svg",
+          "url": "http://127.0.0.1:4173/zmk.svg",
+          "type": "other",
+          "transfer": 767,
+          "decoded": 843,
+          "encoded": 467,
+          "dur": 1.800000000745058,
+          "start": 135.2999999988824,
+          "respEnd": 137.09999999962747,
+          "nextHopProtocol": "http/1.0",
+          "renderBlocking": "non-blocking"
+        }
+      ],
+      "transferTotal": 221400,
+      "decodedTotal": 552940,
+      "reqCount": 5,
+      "domNodes": 87,
+      "images": [
+        {
+          "src": "zmk.svg",
+          "complete": true,
+          "natural": [
+            150,
+            150
+          ],
+          "loading": "auto"
+        }
+      ],
+      "dialogs": [],
+      "label": "mobile-cold",
+      "wallLoadMs": 109,
+      "wallSettledMs": 2118
+    }
+  ],
+  "interactions": {
+    "theme": [
+      {
+        "value": "dark",
+        "toPaintMs": 2.5,
+        "appliedSync": true,
+        "applied": "dark"
+      },
+      {
+        "value": "nord",
+        "toPaintMs": 7.300000000745058,
+        "appliedSync": true,
+        "applied": "nord"
+      },
+      {
+        "value": "light",
+        "toPaintMs": 12.400000000372529,
+        "appliedSync": true,
+        "applied": "light"
+      },
+      {
+        "value": "dracula",
+        "toPaintMs": 11.400000000372529,
+        "appliedSync": true,
+        "applied": "dracula"
+      },
+      {
+        "value": "gruvbox",
+        "toPaintMs": 12.599999999627471,
+        "appliedSync": true,
+        "applied": "gruvbox"
+      },
+      {
+        "value": "catppuccin",
+        "toPaintMs": 12.200000001117587,
+        "appliedSync": true,
+        "applied": "catppuccin"
+      },
+      {
+        "value": "solarized",
+        "toPaintMs": 14.400000000372529,
+        "appliedSync": true,
+        "applied": "solarized"
+      },
+      {
+        "value": "",
+        "toPaintMs": 13.5,
+        "appliedSync": true,
+        "applied": ""
+      }
+    ],
+    "aboutOpen": [
+      105,
+      31,
+      32,
+      32,
+      34
+    ],
+    "aboutClose": [
+      6,
+      4,
+      7,
+      7,
+      6
+    ],
+    "licenseOpen": [
+      53,
+      30,
+      29
+    ],
+    "licenseClose": [
+      9,
+      4,
+      3
+    ],
+    "keytestNav": [
+      61,
+      31,
+      23,
+      18,
+      28
+    ],
+    "keytestToConnect_0": 17,
+    "keytestToConnect_1": 12,
+    "keytestToConnect_2": 14,
+    "keytestToConnect_3": 10,
+    "keytestToConnect_4": 14,
+    "keyPress": [
+      {
+        "code": "KeyA",
+        "toMutationMs": 72.59999999962747,
+        "toPaintMs": 72.89999999850988
+      },
+      {
+        "code": "KeyS",
+        "toMutationMs": 2.800000000745058,
+        "toPaintMs": 4.099999999627471
+      },
+      {
+        "code": "KeyD",
+        "toMutationMs": 1.299999998882413,
+        "toPaintMs": 6.399999998509884
+      },
+      {
+        "code": "KeyF",
+        "toMutationMs": 2.599999999627471,
+        "toPaintMs": 8.699999999254942
+      },
+      {
+        "code": "KeyG",
+        "toMutationMs": 3,
+        "toPaintMs": 8.899999998509884
+      },
+      {
+        "code": "KeyH",
+        "toMutationMs": 3.600000001490116,
+        "toPaintMs": 5.100000001490116
+      },
+      {
+        "code": "KeyJ",
+        "toMutationMs": 2.900000000372529,
+        "toPaintMs": 4.900000000372529
+      },
+      {
+        "code": "KeyK",
+        "toMutationMs": 3,
+        "toPaintMs": 3.799999998882413
+      },
+      {
+        "code": "KeyL",
+        "toMutationMs": 1.5,
+        "toPaintMs": 5.400000000372529
+      },
+      {
+        "code": "KeyQ",
+        "toMutationMs": 3,
+        "toPaintMs": 9.400000000372529
+      }
+    ],
+    "eventTimings": [],
+    "memoryAfter": {
+      "used": 7194860,
+      "total": 13203684
+    },
+    "domAfter": 511
+  },
+  "finishedAt": "2026-12-14T21:59:02.981Z"
+}

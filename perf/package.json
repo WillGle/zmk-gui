@@ -1,0 +1,16 @@
+{
+  "name": "zmk-gui-perf",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Benchmark harness only. Not shipped with the app; installs into perf/node_modules.",
+  "scripts": {
+    "live": "node live-bench.mjs",
+    "lighthouse:desktop": "lighthouse https://zmk-gui.vercel.app/ --output=json --output-path=results/lighthouse-desktop.json --only-categories=performance --preset=desktop",
+    "lighthouse:mobile": "lighthouse https://zmk-gui.vercel.app/ --output=json --output-path=results/lighthouse-mobile.json --only-categories=performance"
+  },
+  "devDependencies": {
+    "lighthouse": "13.8.0",
+    "playwright": "1.57.0"
+  }
+}

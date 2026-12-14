@@ -1,0 +1,453 @@
+{
+  "base": "https://zmk-gui.vercel.app",
+  "runs": 6,
+  "assets": {
+    "/": {
+      "identity": {
+        "status": 200,
+        "ms_headers": 183.2,
+        "ms_total": 183.2,
+        "bytes": 471,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "text/html; charset=utf-8",
+        "etag": "\"7abb9de247a3ffb6beb0399e03485419\"",
+        "age": "1043",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::t6msl-1797285716718-d26c02b3a67a",
+        "timing_headers": {
+          "n": 6,
+          "min": 169.2,
+          "median": 174.3,
+          "p90": 183.2,
+          "max": 183.2,
+          "mean": 174.9
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 169.3,
+          "median": 174.3,
+          "p90": 183.2,
+          "max": 183.2,
+          "mean": 175.0
+        }
+      },
+      "gzip": {
+        "status": 200,
+        "ms_headers": 172.7,
+        "ms_total": 172.7,
+        "bytes": 471,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "text/html; charset=utf-8",
+        "etag": "\"7abb9de247a3ffb6beb0399e03485419\"",
+        "age": "1046",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::kd89t-1797285719565-0117602cfdef",
+        "timing_headers": {
+          "n": 6,
+          "min": 172.7,
+          "median": 174.4,
+          "p90": 204.3,
+          "max": 204.3,
+          "mean": 180.5
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 172.7,
+          "median": 174.4,
+          "p90": 204.3,
+          "max": 204.3,
+          "mean": 180.5
+        }
+      },
+      "br": {
+        "status": 200,
+        "ms_headers": 171.8,
+        "ms_total": 171.8,
+        "bytes": 471,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "text/html; charset=utf-8",
+        "etag": "\"7abb9de247a3ffb6beb0399e03485419\"",
+        "age": "1049",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::wfqwr-1797285722452-73c278d72193",
+        "timing_headers": {
+          "n": 6,
+          "min": 168.0,
+          "median": 172.6,
+          "p90": 176.1,
+          "max": 176.1,
+          "mean": 172.4
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 168.0,
+          "median": 172.6,
+          "p90": 176.1,
+          "max": 176.1,
+          "mean": 172.4
+        }
+      },
+      "note": "index.html"
+    },
+    "/assets/index-DdlGK8-A.js": {
+      "identity": {
+        "status": 200,
+        "ms_headers": 303.6,
+        "ms_total": 303.6,
+        "bytes": 733914,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "application/javascript; charset=utf-8",
+        "etag": "\"7108d178558a679d7ee2b637e5de9173\"",
+        "age": "1050",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::l5hfb-1797285725292-2ec4cb1c21d8",
+        "timing_headers": {
+          "n": 6,
+          "min": 283.6,
+          "median": 296.6,
+          "p90": 350.6,
+          "max": 350.6,
+          "mean": 304.3
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 283.7,
+          "median": 296.6,
+          "p90": 350.6,
+          "max": 350.6,
+          "mean": 304.3
+        }
+      },
+      "gzip": {
+        "status": 200,
+        "ms_headers": 247.1,
+        "ms_total": 247.1,
+        "bytes": 204538,
+        "content_encoding": "gzip",
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "application/javascript; charset=utf-8",
+        "etag": "W/\"7108d178558a679d7ee2b637e5de9173\"",
+        "age": "1054",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::c7hqx-1797285728919-5dc84eeaf9be",
+        "timing_headers": {
+          "n": 6,
+          "min": 247.1,
+          "median": 252.3,
+          "p90": 265.1,
+          "max": 265.1,
+          "mean": 254.3
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 247.1,
+          "median": 252.3,
+          "p90": 265.1,
+          "max": 265.1,
+          "mean": 254.3
+        }
+      },
+      "br": {
+        "status": 200,
+        "ms_headers": 276.1,
+        "ms_total": 276.1,
+        "bytes": 208139,
+        "content_encoding": "br",
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "application/javascript; charset=utf-8",
+        "etag": "W/\"7108d178558a679d7ee2b637e5de9173\"",
+        "age": "107",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::2ccdx-1797285732248-cee8cc5d6872",
+        "timing_headers": {
+          "n": 6,
+          "min": 249.8,
+          "median": 257.9,
+          "p90": 276.1,
+          "max": 276.1,
+          "mean": 260.4
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 249.8,
+          "median": 257.9,
+          "p90": 276.1,
+          "max": 276.1,
+          "mean": 260.4
+        }
+      }
+    },
+    "/assets/index-y9kyISR8.css": {
+      "identity": {
+        "status": 200,
+        "ms_headers": 174.9,
+        "ms_total": 174.9,
+        "bytes": 36898,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "text/css; charset=utf-8",
+        "etag": "\"e636f7dca0d4dcf725ac656aebc36970\"",
+        "age": "1033",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::nvmsb-1797285735615-aa0b8e9d3685",
+        "timing_headers": {
+          "n": 6,
+          "min": 174.9,
+          "median": 176.7,
+          "p90": 181.5,
+          "max": 181.5,
+          "mean": 177.5
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 174.9,
+          "median": 176.7,
+          "p90": 181.5,
+          "max": 181.5,
+          "mean": 177.5
+        }
+      },
+      "gzip": {
+        "status": 200,
+        "ms_headers": 201.0,
+        "ms_total": 201.0,
+        "bytes": 7396,
+        "content_encoding": "gzip",
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "text/css; charset=utf-8",
+        "etag": "W/\"e636f7dca0d4dcf725ac656aebc36970\"",
+        "age": "1036",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::kd89t-1797285738491-d0bb1e7ac422",
+        "timing_headers": {
+          "n": 6,
+          "min": 174.7,
+          "median": 177.1,
+          "p90": 201.0,
+          "max": 201.0,
+          "mean": 180.7
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 174.7,
+          "median": 177.1,
+          "p90": 201.0,
+          "max": 201.0,
+          "mean": 180.7
+        }
+      },
+      "br": {
+        "status": 200,
+        "ms_headers": 177.7,
+        "ms_total": 177.7,
+        "bytes": 7801,
+        "content_encoding": "br",
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "text/css; charset=utf-8",
+        "etag": "W/\"e636f7dca0d4dcf725ac656aebc36970\"",
+        "age": "197",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::zzx4t-1797285741374-c69eb385ad27",
+        "timing_headers": {
+          "n": 6,
+          "min": 173.0,
+          "median": 177.6,
+          "p90": 188.3,
+          "max": 188.3,
+          "mean": 178.4
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 173.0,
+          "median": 177.6,
+          "p90": 188.3,
+          "max": 188.3,
+          "mean": 178.4
+        }
+      }
+    },
+    "/zmk.svg": {
+      "identity": {
+        "status": 200,
+        "ms_headers": 177.7,
+        "ms_total": 177.7,
+        "bytes": 843,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "image/svg+xml",
+        "etag": "\"5a2c01bd7d72686ff09f4ee0f5b48bf7\"",
+        "age": "1042",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::2ccdx-1797285744248-d2cbbc802d6e",
+        "timing_headers": {
+          "n": 6,
+          "min": 171.9,
+          "median": 174.4,
+          "p90": 180.3,
+          "max": 180.3,
+          "mean": 175.2
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 171.9,
+          "median": 174.5,
+          "p90": 180.3,
+          "max": 180.3,
+          "mean": 175.2
+        }
+      },
+      "gzip": {
+        "status": 200,
+        "ms_headers": 184.4,
+        "ms_total": 184.4,
+        "bytes": 843,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "image/svg+xml",
+        "etag": "\"5a2c01bd7d72686ff09f4ee0f5b48bf7\"",
+        "age": "1044",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::l5hfb-1797285747100-a083c2f48172",
+        "timing_headers": {
+          "n": 6,
+          "min": 170.2,
+          "median": 177.6,
+          "p90": 184.4,
+          "max": 184.4,
+          "mean": 177.3
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 170.2,
+          "median": 177.6,
+          "p90": 184.4,
+          "max": 184.4,
+          "mean": 177.3
+        }
+      },
+      "br": {
+        "status": 200,
+        "ms_headers": 172.3,
+        "ms_total": 172.3,
+        "bytes": 843,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "image/svg+xml",
+        "etag": "\"5a2c01bd7d72686ff09f4ee0f5b48bf7\"",
+        "age": "226",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::jcrk8-1797285749965-ef0872d17aa8",
+        "timing_headers": {
+          "n": 6,
+          "min": 172.3,
+          "median": 173.9,
+          "p90": 177.8,
+          "max": 177.8,
+          "mean": 174.3
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 172.3,
+          "median": 173.9,
+          "p90": 177.8,
+          "max": 177.8,
+          "mean": 174.3
+        }
+      }
+    },
+    "/Inter.woff2": {
+      "identity": {
+        "status": 200,
+        "ms_headers": 257.5,
+        "ms_total": 257.5,
+        "bytes": 88540,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "font/woff2",
+        "etag": "\"85473d8dff388ea11c0bc68f2967c9b8\"",
+        "age": "1068",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::j8l68-1797285770896-5a0b47c7ffeb",
+        "timing_headers": {
+          "n": 6,
+          "min": 228.9,
+          "median": 233.6,
+          "p90": 257.5,
+          "max": 257.5,
+          "mean": 236.5
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 229.0,
+          "median": 233.6,
+          "p90": 257.5,
+          "max": 257.5,
+          "mean": 236.5
+        }
+      },
+      "gzip": {
+        "status": 200,
+        "ms_headers": 228.5,
+        "ms_total": 228.5,
+        "bytes": 88540,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "font/woff2",
+        "etag": "\"85473d8dff388ea11c0bc68f2967c9b8\"",
+        "age": "1071",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::47dvk-1797285774100-ae9af64f242c",
+        "timing_headers": {
+          "n": 6,
+          "min": 223.2,
+          "median": 227.4,
+          "p90": 228.5,
+          "max": 228.5,
+          "mean": 226.5
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 223.2,
+          "median": 227.4,
+          "p90": 228.5,
+          "max": 228.5,
+          "mean": 226.5
+        }
+      },
+      "br": {
+        "status": 200,
+        "ms_headers": 225.0,
+        "ms_total": 225.0,
+        "bytes": 88540,
+        "content_encoding": null,
+        "cache_control": "public, max-age=0, must-revalidate",
+        "content_type": "font/woff2",
+        "etag": "\"85473d8dff388ea11c0bc68f2967c9b8\"",
+        "age": "1074",
+        "x_vercel_cache": "HIT",
+        "x_vercel_id": "hkg1::kd89t-1797285777259-4e833b5cfa7d",
+        "timing_headers": {
+          "n": 6,
+          "min": 225.0,
+          "median": 228.8,
+          "p90": 237.8,
+          "max": 237.8,
+          "mean": 229.8
+        },
+        "timing_total": {
+          "n": 6,
+          "min": 225.0,
+          "median": 228.8,
+          "p90": 237.9,
+          "max": 237.9,
+          "mean": 229.8
+        }
+      }
+    }
+  },
+  "note_font": "Font timings probed separately (6 runs/encoding); main run's CSS font discovery missed the public-dir font path."
+}

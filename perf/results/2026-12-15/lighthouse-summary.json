@@ -1,0 +1,250 @@
+{
+  "groups": {
+    "desktop": {
+      "runs": 3,
+      "score_median": 1,
+      "score_min": 1,
+      "lighthouseVersion": "13.8.0",
+      "metrics_median": {
+        "first-contentful-paint": 275.3,
+        "largest-contentful-paint": 555.3,
+        "speed-index": 487.1,
+        "interactive": 555.3,
+        "total-blocking-time": 0,
+        "cumulative-layout-shift": 0.0,
+        "max-contentful-paint": null,
+        "bootup-time": 16.8,
+        "mainthread-work-breakdown": 199.3,
+        "total-byte-weight": 838667,
+        "unused-javascript": 80,
+        "render-blocking-resources": null,
+        "dom-size": null
+      },
+      "metrics_display_first_run": {
+        "first-contentful-paint": {
+          "display": "0.3\u00a0s",
+          "numeric": 280.235,
+          "score": 1
+        },
+        "largest-contentful-paint": {
+          "display": "0.6\u00a0s",
+          "numeric": 560.235,
+          "score": 1
+        },
+        "speed-index": {
+          "display": "0.5\u00a0s",
+          "numeric": 487.08111883308857,
+          "score": 1
+        },
+        "interactive": {
+          "display": "0.6\u00a0s",
+          "numeric": 560.235,
+          "score": 1
+        },
+        "total-blocking-time": {
+          "display": "0\u00a0ms",
+          "numeric": 0,
+          "score": 1
+        },
+        "cumulative-layout-shift": {
+          "display": "0.002",
+          "numeric": 0.001947149986866299,
+          "score": 1
+        },
+        "bootup-time": {
+          "display": "0.0\u00a0s",
+          "numeric": 16.486,
+          "score": 1
+        },
+        "mainthread-work-breakdown": {
+          "display": "0.2\u00a0s",
+          "numeric": 199.2570000000004,
+          "score": 1
+        },
+        "total-byte-weight": {
+          "display": "Total size was 819\u00a0KiB",
+          "numeric": 838704,
+          "score": 1
+        },
+        "unused-javascript": {
+          "display": "Est savings of 130\u00a0KiB",
+          "numeric": 80,
+          "score": 0
+        }
+      },
+      "unused_js_details_first_run": [
+        {
+          "url": "https://zmk-gui.vercel.app/assets/index-DdlGK8-A.js",
+          "totalBytes": 205156,
+          "wastedBytes": 133268,
+          "wastedPercent": 64.95920211316034
+        }
+      ],
+      "byte_weight_first_run": [
+        {
+          "url": "index-DdlGK8-A.js",
+          "bytes": null
+        },
+        {
+          "url": "mekibo-WQtoXzsd.png",
+          "bytes": null
+        },
+        {
+          "url": "mechloving-DLCo2Lp1.png",
+          "bytes": null
+        },
+        {
+          "url": "Inter.woff2",
+          "bytes": null
+        },
+        {
+          "url": "kinesis-DRydTOzY.png",
+          "bytes": null
+        },
+        {
+          "url": "splitkb-B8oyJSmu.png",
+          "bytes": null
+        },
+        {
+          "url": "cannonkeys-DTghCqxp.png",
+          "bytes": null
+        },
+        {
+          "url": "phasebyte-Cn95anrS.png",
+          "bytes": null
+        },
+        {
+          "url": "niceandtyperactive-Nyt-M3dM.png",
+          "bytes": null
+        },
+        {
+          "url": "keebmaker-C63WSxeB.png",
+          "bytes": null
+        }
+      ]
+    },
+    "mobile": {
+      "runs": 3,
+      "score_median": 0.97,
+      "score_min": 0.96,
+      "lighthouseVersion": "13.8.0",
+      "metrics_median": {
+        "first-contentful-paint": 937.3,
+        "largest-contentful-paint": 2585.6,
+        "speed-index": 1095.1,
+        "interactive": 2585.6,
+        "total-blocking-time": 54.5,
+        "cumulative-layout-shift": 0,
+        "max-contentful-paint": null,
+        "bootup-time": 194.3,
+        "mainthread-work-breakdown": 663.3,
+        "total-byte-weight": 838694,
+        "unused-javascript": 600,
+        "render-blocking-resources": null,
+        "dom-size": null
+      },
+      "metrics_display_first_run": {
+        "first-contentful-paint": {
+          "display": "0.9\u00a0s",
+          "numeric": 940.218,
+          "score": 1
+        },
+        "largest-contentful-paint": {
+          "display": "2.4\u00a0s",
+          "numeric": 2440.218,
+          "score": 0.91
+        },
+        "speed-index": {
+          "display": "1.2\u00a0s",
+          "numeric": 1206.2613496575298,
+          "score": 1
+        },
+        "interactive": {
+          "display": "2.4\u00a0s",
+          "numeric": 2440.218,
+          "score": 0.98
+        },
+        "total-blocking-time": {
+          "display": "170\u00a0ms",
+          "numeric": 165.9999999999999,
+          "score": 0.93
+        },
+        "cumulative-layout-shift": {
+          "display": "0",
+          "numeric": 0,
+          "score": 1
+        },
+        "bootup-time": {
+          "display": "0.3\u00a0s",
+          "numeric": 257.27600000000024,
+          "score": 1
+        },
+        "mainthread-work-breakdown": {
+          "display": "0.8\u00a0s",
+          "numeric": 826.468000000001,
+          "score": 1
+        },
+        "total-byte-weight": {
+          "display": "Total size was 819\u00a0KiB",
+          "numeric": 838693,
+          "score": 1
+        },
+        "unused-javascript": {
+          "display": "Est savings of 130\u00a0KiB",
+          "numeric": 750,
+          "score": 0
+        }
+      },
+      "unused_js_details_first_run": [
+        {
+          "url": "https://zmk-gui.vercel.app/assets/index-DdlGK8-A.js",
+          "totalBytes": 205156,
+          "wastedBytes": 133299,
+          "wastedPercent": 64.97442262376697
+        }
+      ],
+      "byte_weight_first_run": [
+        {
+          "url": "index-DdlGK8-A.js",
+          "bytes": null
+        },
+        {
+          "url": "mekibo-WQtoXzsd.png",
+          "bytes": null
+        },
+        {
+          "url": "mechloving-DLCo2Lp1.png",
+          "bytes": null
+        },
+        {
+          "url": "Inter.woff2",
+          "bytes": null
+        },
+        {
+          "url": "kinesis-DRydTOzY.png",
+          "bytes": null
+        },
+        {
+          "url": "splitkb-B8oyJSmu.png",
+          "bytes": null
+        },
+        {
+          "url": "cannonkeys-DTghCqxp.png",
+          "bytes": null
+        },
+        {
+          "url": "phasebyte-Cn95anrS.png",
+          "bytes": null
+        },
+        {
+          "url": "niceandtyperactive-Nyt-M3dM.png",
+          "bytes": null
+        },
+        {
+          "url": "keebmaker-C63WSxeB.png",
+          "bytes": null
+        }
+      ]
+    }
+  }
+}
