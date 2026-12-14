@@ -75,9 +75,10 @@ const groupButtonActiveStyles =
   "bg-base-content/10 text-primary shadow-sm hover:text-primary";
 
 export const KeyTestPage = () => {
-  const [layout, setLayout] = useState<KeyTestLayoutSize>("100");
+  // Full-size desktop layout only.
+  const layout: KeyTestLayoutSize = "100";
+  const type: KeyTestType = "desktop";
   const [style, setStyle] = useState<KeyTestStyle>("win");
-  const [type, setType] = useState<KeyTestType>("desktop");
   const [soundOn, setSoundOn] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -116,8 +117,6 @@ export const KeyTestPage = () => {
   // Mirrors for the window-level listeners (registered once).
   const styleRef = useRef(style);
   styleRef.current = style;
-  const typeRef = useRef(type);
-  typeRef.current = type;
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
   const rowsByCodeRef = useRef(rowsByCode);
@@ -247,43 +246,13 @@ export const KeyTestPage = () => {
       syncActive();
     };
 
-    const mouseLabel = (button: number) =>
-      button === 0 ? "Left Click" : button === 1 ? "Middle Click" : "Right Click";
-
-    const onMouseDown = (event: globalThis.MouseEvent) => {
-      if (typeRef.current !== "laptop") return;
-      if (soundRef.current) playClick();
-      const code = `Mouse${event.button}`;
-      if (activeRef.current.has(code)) return;
-      activeRef.current.add(code);
-      setMaxRollover((value) => Math.max(value, activeRef.current.size));
-      recordPress(code, mouseLabel(event.button));
-      syncActive();
-    };
-
-    const onMouseUp = (event: globalThis.MouseEvent) => {
-      if (typeRef.current !== "laptop") return;
-      activeRef.current.delete(`Mouse${event.button}`);
-      syncActive();
-    };
-
-    const onContextMenu = (event: globalThis.MouseEvent) => {
-      if (typeRef.current === "laptop") event.preventDefault();
-    };
-
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
-    window.addEventListener("mousedown", onMouseDown);
-    window.addEventListener("mouseup", onMouseUp);
-    window.addEventListener("contextmenu", onContextMenu);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
-      window.removeEventListener("mousedown", onMouseDown);
-      window.removeEventListener("mouseup", onMouseUp);
-      window.removeEventListener("contextmenu", onContextMenu);
     };
   }, [playClick, recordPress]);
 
@@ -455,25 +424,6 @@ export const KeyTestPage = () => {
         </div>
 
         <div className="flex flex-wrap items-end justify-center gap-x-8 gap-y-4 rounded-2xl border border-base-content/10 bg-base-200 px-4 py-3 shadow-sm">
-          <ControlGroup label="Layout Size">
-            {(["100", "80", "60"] as KeyTestLayoutSize[]).map((value) => (
-              <button
-                key={value}
-                type="button"
-                disabled={type === "laptop"}
-                onClick={(e) => {
-                  setLayout(value);
-                  blurAfter(e);
-                }}
-                className={`${groupButtonStyles} ${
-                  layout === value ? groupButtonActiveStyles : ""
-                }`}
-              >
-                {value}%
-              </button>
-            ))}
-          </ControlGroup>
-
           <ControlGroup label="OS">
             <button
               type="button"
@@ -498,34 +448,6 @@ export const KeyTestPage = () => {
               }`}
             >
               Mac
-            </button>
-          </ControlGroup>
-
-          <ControlGroup label="Type">
-            <button
-              type="button"
-              onClick={(e) => {
-                setType("desktop");
-                blurAfter(e);
-              }}
-              className={`${groupButtonStyles} ${
-                type === "desktop" ? groupButtonActiveStyles : ""
-              }`}
-            >
-              Desktop
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                setType("laptop");
-                setLayout("100");
-                blurAfter(e);
-              }}
-              className={`${groupButtonStyles} ${
-                type === "laptop" ? groupButtonActiveStyles : ""
-              }`}
-            >
-              Laptop
             </button>
           </ControlGroup>
 
