@@ -947,7 +947,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
         aria-label="Keyboard"
         className={`${paneVisibility("keyboard")} relative min-h-0 min-w-0 flex-col bg-base-300 ${centerColumn} lg:row-start-1`}
       >
-        <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-base-content/10 bg-base-200 px-3 sm:px-4">
+        <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-base-content/10 bg-base-200 px-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
