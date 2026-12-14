@@ -70,7 +70,6 @@ export function call_rpc(
 
     try {
       const request = { ...req, requestId: conn.current_request++ };
-      console.log("RPC Request", request);
       writer = conn.request_writable.getWriter();
       await Promise.race([writer.write(request), aborted]);
       writer.releaseLock();
@@ -84,7 +83,6 @@ export function call_rpc(
       receivedResponse = true;
       if (value.meta?.noResponse) throw new NoResponseError();
       if (value.meta?.simpleError) throw new MetaError(value.meta.simpleError);
-      console.log("RPC Response", value);
       return value;
     } catch (error) {
       if (!receivedResponse) {
