@@ -95,6 +95,8 @@ export const KeyTestPage = () => {
   const [resetKey, setResetKey] = useState(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const boardWrapRef = useRef<HTMLDivElement>(null);
+  const [boardScale, setBoardScale] = useState(1);
   const pressTimesRef = useRef<number[]>([]);
   const countsRef = useRef(new Map<string, number>());
   const activeRef = useRef(new Set<string>());
@@ -113,6 +115,42 @@ export const KeyTestPage = () => {
         if (item.kind === "key") map.set(item.key.code, item.key);
     return map;
   }, [rows]);
+
+  // Natural board size (including its 16px padding), used to scale the
+  // full-size board down to the available width instead of scrolling.
+  const boardSize = useMemo(() => {
+    const itemWidth = (item: (typeof rows)[number]["items"][number]) =>
+      item.kind === "spacer"
+        ? item.units !== undefined
+          ? unitPx(item.units)
+          : (item.px ?? 25)
+        : item.kind === "key"
+          ? unitPx(item.key.units)
+          : unitPx(item.units);
+    let contentWidth = 0;
+    for (const row of rows) {
+      const rowWidth =
+        row.items.reduce((sum, item) => sum + itemWidth(item), 0) +
+        Math.max(0, row.items.length - 1) * 6;
+      contentWidth = Math.max(contentWidth, rowWidth);
+    }
+    const contentHeight = rows.length * 50 + Math.max(0, rows.length - 1) * 6;
+    return { width: contentWidth + 32, height: contentHeight + 32 };
+  }, [rows]);
+
+  useEffect(() => {
+    const wrap = boardWrapRef.current;
+    if (!wrap) return;
+    const updateScale = () => {
+      if (wrap.clientWidth > 0) {
+        setBoardScale(Math.min(1, wrap.clientWidth / boardSize.width));
+      }
+    };
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [boardSize]);
 
   // Mirrors for the window-level listeners (registered once).
   const styleRef = useRef(style);
@@ -555,11 +593,25 @@ export const KeyTestPage = () => {
           </span>
         </div>
 
-        <div className="flex justify-start overflow-x-auto pb-1 min-[1025px]:justify-center">
+        <div ref={boardWrapRef} className="w-full overflow-hidden">
           <div
-            className="inline-flex select-none flex-col gap-1.5 rounded-2xl border border-base-content/10 bg-base-200 p-4 shadow-xl"
-            aria-label={`Keyboard layout ${layout}% ${style} ${type}`}
+            className="relative mx-auto"
+            style={{
+              width: boardSize.width * boardScale,
+              height: boardSize.height * boardScale,
+            }}
           >
+            <div
+              className="absolute left-0 top-0 origin-top-left"
+              style={{
+                transform: `scale(${boardScale})`,
+                width: boardSize.width,
+              }}
+            >
+              <div
+                className="inline-flex select-none flex-col gap-1.5 rounded-2xl border border-base-content/10 bg-base-200 p-4 shadow-xl"
+                aria-label={`Keyboard layout ${layout}% ${style} ${type}`}
+              >
             {rows.map((row) => (
               <div key={row.id} className="flex items-start gap-1.5">
                 {row.items.map((item, index) => {
@@ -638,6 +690,8 @@ export const KeyTestPage = () => {
                 })}
               </div>
             ))}
+              </div>
+            </div>
           </div>
         </div>
 
