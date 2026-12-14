@@ -1,13 +1,15 @@
 # ZMK Editor
 
-A web keymap editor based on ZMK Studio (Apache-2.0), for keyboards whose
-firmware speaks the ZMK Studio protocol and whose browser supports USB
-or BLE.
+A website for changing the keymap on a ZMK keyboard. It is based on
+ZMK Studio (Apache-2.0). It works with any keyboard whose firmware
+speaks the ZMK Studio protocol, in a browser that supports USB or
+Bluetooth.
 
-The keyboard firmware gives the layout, layers, and bindings. Edits
-apply at once; press **Save** to keep them.
+The keyboard itself holds the layout, the layers, and the bindings.
+Changes apply to the keyboard right away. Press **Save** to keep them
+after a restart.
 
-## Run locally
+## Run it locally
 
 You need Node.js 22 and npm:
 
@@ -16,46 +18,48 @@ npm ci
 npm run dev
 ```
 
-Open the local web address Vite prints, then pick your keyboard in the
-editor (USB or BLE). USB needs a supported browser (Chrome or Edge) on
-a secure site: HTTPS or localhost.
+Open the address Vite prints. Then choose your keyboard (USB or BLE).
+USB needs Chrome or Edge, on a secure site (HTTPS or localhost), and
+permission from the operating system to use the serial device.
 
-To build the static site, run `npm run build`; the output goes to
-`dist/`. `vercel.json` carries the same build settings for Vercel
-hosting (Node 22, root directory).
+To build the finished site, run `npm run build`. The files go to
+`dist/`. `vercel.json` has the same build settings for Vercel
+(Node 22, root directory).
 
-This repo is web only. There is no desktop download.
+This repo is a website only. There is no desktop app to download.
 
-## Features
+## What it does
 
-ZMK editor (the main surface):
+- **Edit bindings live**, over USB (Web Serial) or Bluetooth
+  (Web Bluetooth on Linux). You can assign any behavior the firmware
+  reports: key presses, hold-tap and mod-tap, layer-tap, sticky keys
+  and layers, tap dance, caps word, key repeat, mouse keys, output
+  and Bluetooth switching, RGB and backlight toggles, reset and
+  bootloader, Studio unlock, and macros defined in devicetree. Keys
+  and media keys are picked from tile lists, grouped into sections you
+  can move through.
+- **Layers:** add, rename, and remove layers, and drag them to reorder.
+  New layers come from the reserved layers declared in devicetree.
+- **Physical layouts:** switch between the layouts defined in the
+  firmware.
+- **Save, Discard, Undo, Redo:** Save keeps your edits. Discard goes
+  back to the last saved keymap.
+- **Save and load a keymap file:** download the current keymap (layers,
+  names, bindings, layout) as a JSON backup, and import one later.
+  Bindings are matched back by name. If importing fails, nothing
+  changes. A loaded keymap stays unsaved until you press Save.
+- **Themes:** Auto (follows your system), Light, Dark, Nord, Solarized
+  Light, Gruvbox Dark, Dracula, and Catppuccin. Your choice is
+  remembered on this device.
+- **Key tester** (`#/keytest`): test every key in the browser, no
+  keyboard connection needed. It shows which keys you have pressed,
+  counts presses, spots key chatter (a key bouncing between pressed
+  and not pressed), shows rollover stats, and draws a performance
+  chart.
 
-- Live binding editing over USB (Web Serial) or BLE (Linux web), for any
-  keyboard whose firmware speaks the ZMK Studio protocol: assign any
-  predefined or user-defined behavior the firmware reports (key press,
-  hold-tap/mod-tap, layer-tap, sticky keys/layers, tap dance, caps word,
-  key repeat, mouse emulation, output/Bluetooth selection, RGB and
-  backlight toggle behaviors, reset/bootloader, studio unlock, macros
-  defined in devicetree, …) with a tile-based key/media picker grouped
-  into navigable sections, plus layer and constant parameter tiles.
-- Layers: add (from devicetree-declared reserved layers), rename,
-  remove, and drag to reorder — with icon actions in the Layers header.
-- Physical layouts: switch between the layouts defined in firmware.
-- Save to keep edits, Discard to restore the last saved keymap, and
-  explicit Undo/Redo.
-- Save + Load in the editor header: download the active keymap (layers,
-  names, bindings, layout) as a versioned JSON backup (`zmk-gui-keymap`)
-  and import it back, with behavior remapping by display name and
-  rollback on failure. Loaded bindings stay unsaved until you press Save.
-- Themes: Auto (system), Light, Dark, Nord, Solarized Light, Gruvbox
-  Dark, Dracula, and Catppuccin, persisted across visits.
-- Keytest (`#/keytest`): a full-size keyboard tester in the browser —
-  press highlighting, tested-key counts, chatter detection, rollover
-  stats, and a performance chart. No device connection needed.
+Checked against the ZMK documentation and the ZMK Studio capability
+list, the editor covers everything the current Studio protocol
+exposes.
 
-Checked against the ZMK docs feature table and the ZMK Studio
-capabilities list, the editor covers everything the current Studio
-protocol exposes.
-
-QMK/VIA/Vial support was prototyped and is parked (see git history
-before the removal commit); this repo focuses on ZMK only.
+QMK/VIA/Vial support was tried earlier and is parked (see the git
+history before it was removed). This repo focuses on ZMK.

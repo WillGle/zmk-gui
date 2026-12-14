@@ -1,166 +1,185 @@
-# Performance record — zmk-gui.vercel.app
+# Performance of zmk-gui.vercel.app
 
-Measured 2026-12-15 (local, GMT+7) against the deployed site, then fixed
-along the way and re-measured locally. Tooling and methods: [`perf/README.md`](perf/README.md).
-Raw data: [`perf/results/2026-12-15/`](perf/results/2026-12-15/).
+This file records how fast the site was on 15 December 2026, what was
+slow, and what was fixed. The raw numbers are in
+[`perf/results/2026-12-15/`](perf/results/2026-12-15/). How the tests
+were run is in [`perf/README.md`](perf/README.md).
 
-- **Deployed app measured (“before”)**: commit `42df4c7` (`index-DdlGK8-A.js`).
-  A PageSpeed/Lighthouse run supplied alongside matches these numbers
-  (Desktop Performance 100, FCP 0.2 s, LCP 0.5 s, CLS 0.003).
-- **Fixed candidate (“after”)**: `42df4c7` + the uncommitted fixes in this
-  working tree. Not yet deployed; after-numbers are from the identical
-  `dist/` served on localhost (gzip, no network RTT), so compare bytes,
-  requests, CLS and long tasks directly, and paint times as local deltas.
-- Machine: AMD Ryzen 7 8845H laptop, NixOS, Chromium 158.0.8127.107
-  (headless). Network path to Vercel edge `hkg1`. One machine/region only.
+Two versions were measured:
 
-## Headline (before → after)
+- **Before:** the version live on the site that day (commit `42df4c7`).
+- **After:** the same site with the fixes in commits `63aec6e` to
+  `89fbbc4`. These were measured on a local copy, not on the live site,
+  because the fixes were not live yet.
 
-| Cold load of `#/` | Before (live) | After (local) |
+A PageSpeed run done at the same time gave almost the same numbers
+(Desktop score 100, first paint 0.2 s, largest paint 0.5 s).
+
+All tests ran on one laptop (AMD Ryzen 7 8845H, NixOS) with headless
+Chrome 158. The site was served from Vercel's Hong Kong edge. Times will
+be different on other machines and networks. The sizes, request counts,
+and before/after differences are the useful part.
+
+## The short version
+
+Loading the start page (`#/`) with a cold cache:
+
+| | Before (live) | After (local) |
 | --- | ---: | ---: |
-| Bytes transferred (wire) | **840,135 B** | **221,400 B** (−74%) |
+| Data downloaded | 840,135 bytes | 221,400 bytes (−74%) |
 | Requests | 19 | 5 |
-| Entry JS (wire) | 208,439 B (br) | 123,412 B (gzip) |
-| Local FCP / LCP (median) | 200 / 212 ms | 152 / 152 ms |
-| Long tasks on load (median total) | 55–59 ms | 0 ms (p90 53 ms) |
-| DOM nodes | 185 | 87 (modals unmounted, not in DOM) |
+| Main JavaScript file | 208,439 bytes | 123,412 bytes |
+| First paint (typical) | 200 ms | 152 ms |
+| Longest task on load (typical) | 55–59 ms | 0 ms |
+| Page elements | 185 | 87 |
 
-## Findings and fixes applied
+## What was slow, and the fixes
 
-1. **~534 kB of sponsor logos downloaded before first paint.**
-   `AboutModal` was always mounted; its 14 sponsor `<img>`s inside the
-   closed `<dialog>` were all fetched eagerly (533,312 B of the 840,135 B
-   cold load — larger than the JS). *Fixed:* modal children render only
-   while open, imgs are `loading="lazy" decoding="async"`, and the modal
-   component itself is code-split and mounted only on open. Trade-off:
-   first About open now loads the chunk + images (~105 ms locally vs
-   24–30 ms when preloaded; subsequent opens 31–34 ms).
-2. **Single 734 kB entry bundle; 65% unused on the connect screen.**
-   Lighthouse estimated 130 KiB wasted JS (133,268 of 205,156 B).
-   *Fixed:* editor (`Keyboard`, 275 kB), keytest (24 kB), About (9.8 kB)
-   and License (1.6 kB) are `React.lazy` chunks. Entry chunk:
-   733,914 B / 202,328 B gzip-9 → **425,800 B / 123,112 B gzip-9**.
-   Total JS bytes are unchanged (≈+chunk overhead) — they are paid on
-   demand instead of on every visit.
-3. **No long-lived caching.** Everything, hashed assets included, was
-   `Cache-Control: public, max-age=0, must-revalidate` — warm loads paid
-   19 revalidation round-trips on every repeat visit (bodies mostly
-   answered 304: median warm transfer 5,700 B, FCP still ≈168 ms).
-   *Fixed:* `vercel.json` sets `max-age=31536000, immutable` for
-   `/assets/*`, and the Inter font moved from `public/` to
-   `src/assets/` so it is hashed and covered too. Verified locally with
-   the same header rule: warm transfer **221,400 B → 1,534 B** (only the
-   unhashed `zmk.svg` revalidates). Takes effect on next deploy.
-4. **Missing meta description** (SEO audit fail in the supplied report).
-   *Fixed:* added one to `index.html`.
-5. **Font `font-display: fallback`** flagged by Lighthouse (~40 ms).
-   *Fixed:* `optional` — no late swap; the font still loads and applies
-   locally (`document.fonts.check('16px Inter') === true`).
+1. **Sponsor logos loaded before the page even showed.**
+   The About box was always present in the page, even when closed.
+   Browsers still download the images inside it. Those 14 logos were
+   533,312 bytes — more than the JavaScript. *Fix:* the About box now
+   only loads its images when it is opened. Opening it the first time
+   takes about 105 ms instead of 24–30 ms, because the images load
+   then. Later opens take 31–34 ms.
 
-Not fixed (recorded for later): sponsor PNGs are oversized for their
-64 px display height (mekibo 139 kB, mechloving 126 kB); the editor chunk
-itself (275 kB) is only exercised with a real keyboard, which this bench
-cannot do; Inter is a full 88.5 kB woff2 (subsettable).
+2. **One big JavaScript file, most of it not needed at first.**
+   The start screen does not use the editor, the key tester, or the
+   pop-up boxes. Lighthouse said 130 KiB of the JavaScript was unused
+   there. *Fix:* those parts now load only when needed. The first
+   JavaScript file went from 733,914 bytes (202,328 compressed) to
+   425,800 bytes (123,112 compressed). The total amount of JavaScript
+   is about the same — it is just downloaded later, when it is needed.
 
-## Live measurements (before, deployed `42df4c7`)
+3. **Nothing was cached for long.**
+   Every file, even ones whose names change on every build, told the
+   browser to check again on every visit. That meant 19 extra requests
+   on each return visit. *Fix:* files with build-stamped names now say
+   “cache for one year”. The font file was moved so it gets a stamped
+   name too and is cached the same way. Checked locally: a repeat
+   visit went from 221,400 bytes to 1,534 bytes. This takes effect
+   when the fixed version is deployed.
 
-Browser, fresh context per cold run, 2 s settle (`live-before.json`):
+4. **The page had no short description** for search engines.
+   *Fix:* one was added.
 
-| Scenario | TTFB | FCP | LCP | load | Transfer | Reqs |
+5. **The font setting** caused a small delay that Lighthouse flagged
+   (about 40 ms). *Fix:* changed to `font-display: optional`. The font
+   still loads and is used.
+
+Not fixed: the sponsor logos are much bigger than they need to be at
+the size shown (the largest is 139 kB for a 64-pixel-tall image). The
+font is a full 88.5 kB file and could be made smaller. The editor part
+of the app (275 kB) can only be tested with a real keyboard, which was
+not available.
+
+## Live numbers (before)
+
+Times from the browser. “Cold” means an empty browser cache each time.
+Each run waited 2 seconds before the numbers were read, so late paints
+were included. Terms: TTFB = time to first byte, FCP = first paint,
+LCP = largest paint.
+
+| Test | TTFB | FCP | LCP | Finished loading | Downloaded | Requests |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Desktop cold (n=15, med/p90) | 169/172 ms | 440/504 | 536/592 | 396/446 | 840,135 B | 19 |
-| Desktop, CPU 4× throttle (n=5) | 167 | 716 | 800 | 595 | 840,135 B | 19 |
-| Warm reloads (n=5, med) | 58 | 168 | 224 | 141 | 5,700 B¹ | 19 |
-| Mobile viewport cold (n=5) | 168 | 456 | 560 | 417 | 840,135 B | 19 |
+| Desktop, cold (15 runs, typical / slower end*) | 169/172 ms | 440/504 | 536/592 | 396/446 | 840,135 B | 19 |
+| Desktop, computer slowed 4× (5 runs) | 167 ms | 716 ms | 800 ms | 595 ms | 840,135 B | 19 |
+| Repeat visits (5 runs, typical) | 58 ms | 168 ms | 224 ms | 141 ms | 5,700 B* | 19 |
+| Phone screen, cold (5 runs) | 168 ms | 456 ms | 560 ms | 417 ms | 840,135 B | 19 |
 
-¹ First of the five is the initial load (840,135 B); reloads revalidate.
+\* The first repeat run is a full load. The rest only check with the
+server, so they download almost nothing — but still make 19 requests.
+For the cold row, the second number in each pair is the slow end: 9 of
+10 runs were faster than it.
 
-CLS ≤ 0.0028 in every scenario (median 0); LCP element is the USB
-transport description text. JS heap after load ≈ 4.0 MB median
-(`performance.memory`, Chromium-approximate). Long-task total: 59 ms
-median cold, 306 ms at CPU 4×.
+The page did not shift around while loading (CLS 0 in all tests; the
+worst single run was 0.0028). The largest painted element was the
+text describing the USB connection option. Memory used by the page's
+JavaScript was about 4 MB. Slow tasks (over 50 ms) added up to 59 ms
+on a normal load and 306 ms with a 4× slower computer.
 
-HTTP (`http.json`, 6 runs/encoding, warm edge cache; header time ≈ total
-time since bodies are edge-cached):
+File sizes over the network (6 tries each, from Vercel's cache):
 
-| Asset | Raw | gzip (wire) | br (wire) | Total median |
+| File | Usual size | Compressed (gzip) | Compressed (brotli) | Time |
 | --- | ---: | ---: | ---: | ---: |
-| `/` | 471 B | 471 B | 471 B | 174 ms |
-| `index-DdlGK8-A.js` | 733,914 B | 204,538 B | 208,139 B | 297 ms |
-| `index-y9kyISR8.css` | 36,898 B | 7,396 B | 7,801 B | 177 ms |
-| `Inter.woff2` | 88,540 B | 88,540 B | 88,540 B | 234 ms |
-| `zmk.svg` | 843 B | 843 B | 843 B | 175 ms |
+| `/` (the page) | 471 B | 471 B | 471 B | 174 ms |
+| JavaScript | 733,914 B | 204,538 B | 208,139 B | 297 ms |
+| Stylesheet | 36,898 B | 7,396 B | 7,801 B | 177 ms |
+| Font | 88,540 B | 88,540 B | 88,540 B | 234 ms |
+| Logo (svg) | 843 B | 843 B | 843 B | 175 ms |
 
-All responses: `x-vercel-cache: HIT`, `Cache-Control: public, max-age=0,
-must-revalidate` (see finding 3).
+Every file was served with “check again on every visit” (see fix 3).
 
-Lighthouse 13.8.0, Performance category only, 3 runs each
-(`lighthouse-summary.json`, medians):
+Lighthouse scores (3 runs each, typical values). The phone score is
+simulated — a slow network and a slow processor on paper, not a real
+phone.
 
-| Mode | Score | FCP | LCP | Speed Index | TTI | TBT | CLS | Byte weight |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Desktop preset | 100 | 0.28 s | 0.56 s | 0.49 s | 0.56 s | 0 ms | 0.002 | 819 KiB |
-| Mobile (simulated Slow-4G + 4× CPU) | 97 (96–97) | 0.94 s | 2.59 s | 1.10 s | 2.59 s | 55 ms | 0 | 819 KiB |
+| Test | Score | First paint | Largest paint | Ready to use | Blocked time | Layout shift | Total size |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Desktop | 100 | 0.28 s | 0.56 s | 0.56 s | 0 ms | 0.002 | 819 KiB |
+| Phone (simulated) | 97 | 0.94 s | 2.59 s | 2.59 s | 55 ms | 0 | 819 KiB |
 
-Interactions (in-page dispatch → applied/DOM mutation/paint, `live-before.json`):
+Clicks and keys, before the fixes:
 
-- Theme switch → paint: ~13–14 ms (first switch 4.3 ms).
-- About modal open: 108 ms first, then 24–30 ms; close 5–9 ms.
-  License open: 35–52 ms.
-- `#/` ↔ `#/keytest` navigation: 24–29 ms (11–19 ms back).
-- Key press (keytest) → DOM mutation: 1.5–3.7 ms; first press 78 ms
-  (creates the WebAudio click context); → paint ≤ 9.5 ms.
+- Changing the theme: the new colours painted in about 13 ms.
+- Opening the About box: 108 ms the first time, then 24–30 ms.
+  Closing it: 5–9 ms. Opening the License box: 35–52 ms.
+- Moving between the start page and the key tester: 24–29 ms.
+- Pressing a key in the key tester: the page updated in 1.5–3.7 ms.
+  The very first press took 78 ms because it also starts the click
+  sound. The screen painted within 9.5 ms.
 
-Build (`bundle-before.json`, 3× `npm run build`): wall 6.0–6.8 s
-(vite 3.0–3.5 s), dist 1,934,637 B raw / 1,300,314 B gzip-9, 30 files,
-of which 25 sponsor/promo images = 1,073,971 B.
+Building the site (`npm run build`, 3 tries) took 6.0–6.8 seconds.
+The finished site was 1,934,637 bytes in 30 files. Twenty-five of
+those files are sponsor images, together 1,073,971 bytes.
 
-## After-fix measurements (local candidate, `live-after-local.json`)
+## Numbers after the fixes (local copy)
 
-Same harness, localhost static server (gzip; `Cache-Control` as in
-finding 3 only for the separate warm test):
+Same tests, run against the fixed build on this machine:
 
-| Scenario | FCP | LCP | load | Transfer | Reqs | Long tasks (med) |
+| Test | First paint | Largest paint | Finished loading | Downloaded | Requests | Slow tasks |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Desktop cold (n=15) | 152 ms | 152 ms | 106 ms | 221,400 B | 5 | 0 ms |
-| Desktop, CPU 4× (n=5) | 388 | 388 | 260 | 221,400 B | 5 | 189 ms |
-| Mobile viewport cold (n=5) | 144 | 144 | 109 | 221,400 B | 5 | 0 ms |
+| Desktop, cold (15 runs) | 152 ms | 152 ms | 106 ms | 221,400 B | 5 | 0 ms |
+| Desktop, computer slowed 4× (5 runs) | 388 ms | 388 ms | 260 ms | 221,400 B | 5 | 189 ms |
+| Phone screen, cold (5 runs) | 144 ms | 144 ms | 109 ms | 221,400 B | 5 | 0 ms |
 
-CLS 0 throughout; no `<dialog>` mounted and exactly 1 image (the logo)
-at load. Interactions unchanged except first About open (105 ms, chunk +
-images) and keytest first navigation (61 ms first, then 18–31 ms) —
-the expected lazy-loading trade-off. Key press → mutation 1.3–3.8 ms
-(first press 73 ms, audio init).
+No layout shift in any test. At load there is no pop-up box in the
+page and only one image: the logo. Clicks behave the same as before,
+except the About box (105 ms first open) and the key tester (61 ms
+first visit), which now load their extra code on first use.
 
-Bundle after (`bundle-after.json`): entry 425,800 B (gzip-9 123,112 B) +
-Keyboard 274,984 B (68,805) + KeyTestPage 24,150 B (7,955) + AboutModal
-9,761 B (5,668) + LicenseNoticeModal 1,612 B (886); CSS 36,914 B
-(7,314); dist 1,937,203 B / 1,304,506 B gzip-9, 34 files. Build wall
-6.1–6.2 s (vite ≈3.1 s) — unchanged.
+Build sizes after the fixes: main JavaScript 425,800 bytes
+(123,112 compressed), editor 274,984 (68,805), key tester 24,150
+(7,955), About box 9,761 (5,668), License box 1,612 (886), stylesheet
+36,914 (7,314). Whole site: 1,937,203 bytes in 34 files. Build time
+unchanged: 6.1–6.2 seconds.
 
-## Caveats
+## Limits of these tests
 
-- No keyboard attached: the editor screen itself (real layout render,
-  binding edits, RPC) is **not** measured — only connect screen, keytest,
-  modals, theming. Unsupported-browser path also unmeasured.
-- Rapid non-browser HTTP probing tripped Vercel's bot checkpoint
-  (403 + `retry-after` for ~30 min from this IP). The HTTP bench now
-  delays and backs off; a `curl`-based uptime check from a datacenter IP
-  may hit the same checkpoint.
-- Absolute ms values are this laptop + this edge region (`hkg1`) only.
-  Lighthouse mobile numbers are simulated throttling, not a real phone.
-- Two methodology bugs were caught and fixed during the session: same-URL
-  `goto()` does not reload (warm runs now use `page.reload()`), and the
-  first interaction timers included fixed sleeps. Earlier preliminary
-  numbers from before those fixes are not used above.
-- Commits `334dc19`/`aa92d5d`/`42df4c7` landed mid-session while the
-  deployed bundle was still `d48438e`; live re-measurement above uses
-  the redeployed `42df4c7` bundle, and the −85 B logging removal is
-  already included in both before/after JS sizes.
+- No keyboard was connected. The editor itself — drawing a real
+  keyboard, changing bindings, talking to the device — was not
+  measured. Only the start page, the key tester, the pop-up boxes,
+  and theme changes were.
+- Fast, repeated requests from a script tripped Vercel's bot check.
+  For about 30 minutes this computer got a “verify your browser”
+  page instead of the site. The test script now waits between
+  requests. A simple uptime checker using `curl` might hit the same
+  check.
+- Times are from one laptop and one network route. They will differ
+  elsewhere. Lighthouse phone numbers are simulated, not measured on
+  a phone.
+- Two mistakes in the test script were found and fixed during the
+  session. One early version of the “repeat visit” test did not
+  actually reload the page, and one early click test included fixed
+  waiting times. Numbers from before those fixes are not used here.
+- Three commits landed while the tests were running. The live numbers
+  above are from re-running the tests after those commits were
+  deployed, so they match the code named at the top.
 
-## Reproduce
+## Raw data and how to repeat the tests
 
-See [`perf/README.md`](perf/README.md). Raw JSON for every table above is
-in `perf/results/2026-12-15/` (`live-before.json`, `live-after-local.json`,
-`live-before-local-5runs.json`, `http.json`, `lighthouse-summary.json`,
-`bundle-before.json`, `bundle-after.json`).
+Raw numbers for every table: `perf/results/2026-12-15/`
+(`live-before.json`, `live-after-local.json`,
+`live-before-local-5runs.json`, `http.json`,
+`lighthouse-summary.json`, `bundle-before.json`, `bundle-after.json`).
+How to run the tests yourself: [`perf/README.md`](perf/README.md).
