@@ -21,6 +21,7 @@ import { AboutModal } from "./AboutModal";
 import { LicenseNoticeModal } from "./misc/LicenseNoticeModal";
 import { ErrorToast } from "./misc/Toast";
 import { KeyTestPage } from "./keytest/KeyTestPage";
+import { QmkProbePage } from "./qmk/QmkProbePage";
 
 const TRANSPORTS: TransportFactory[] = [
   ...(navigator.serial
@@ -255,6 +256,10 @@ function App() {
 
   if (hash === "#/keytest") {
     return <KeyTestPage />;
+  }
+
+  if (hash === "#/qmk-probe") {
+    return <QmkProbePage />;
   }
 
   return (

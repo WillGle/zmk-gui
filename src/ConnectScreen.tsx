@@ -268,7 +268,14 @@ export const ConnectScreen = ({
             >
               Open Keytest
             </a>{" "}
-            — no device connection needed.
+            — no device connection needed.{" "}
+            <a
+              href="#/qmk-probe"
+              className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Probe a QMK/VIA board
+            </a>{" "}
+            over WebHID.
           </p>
         </div>
       </main>
