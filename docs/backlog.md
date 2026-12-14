@@ -22,6 +22,7 @@ deployed site were not signed off. Task detail and evidence are in
 | DOCS-002 | Normal | Flatten docs, move history to one archive, rewrite in plain English | Docs only | Done — docs checked | [History](history.md#docs-002--execution-note-01-2026-12-15) |
 | CLEAN-001 | Normal | Audit repo files; delete dead files; fix or list stale content | Repo hygiene | Done — source and build checks | [History](history.md#clean-001--note-01) |
 | DEPS-001 | High | Fix `npm audit` findings so CI audit gate passes at low severity | CI green | Done — source and build checks | [History](history.md#deps-001--note-01) |
+| PERF-001 | Normal | Cut wasted CI runs, parallel jobs, Storybook only on relevant changes | CI speed | Done — source and build checks | [History](history.md#perf-001--note-01) |
 
 Notes:
 

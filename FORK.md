@@ -44,18 +44,20 @@ and real-device use need their own checks.
 
 ## GitHub Actions and Dependabot
 
-`.github/workflows/web-build.yml` runs on push, pull request, and
-manual start, on Ubuntu 24.04:
+Two workflows run on Ubuntu 24.04 with Node 22. Action versions are
+pinned to full commit IDs; comments in the workflows name the release.
 
-- `npm ci --no-audit`, then `npm audit --audit-level=low`
-- `npm run lint`
-- `npm run build`
-- Storybook build to a temp folder (checked, not published)
+- `web-build.yml` runs on push, pull request, and manual start,
+  except docs-only changes (`docs/`, markdown files, issue
+  templates). Two jobs run in parallel: `check` (`npm ci --no-audit`,
+  `npm audit --audit-level=low`, `npm run lint`) and `build`
+  (`npm ci --no-audit`, `npm run build`, then upload the
+  `curve-e-web` artifact: `dist/`, `LICENSE`, `NOTICE`, kept 7 days).
+- `storybook.yml` runs only when source, Storybook, or build files
+  change. It builds Storybook to a temp folder (checked, not
+  published).
 
-Any audit finding at low or worse fails the job. The app build uses
-Node 22. Action versions are pinned to full commit IDs; comments in
-the workflow name the release. After all checks pass, the job uploads
-the `curve-e-web` artifact (`dist/`, `LICENSE`, `NOTICE`) for 7 days.
+Any audit finding at low or worse fails the `check` job.
 
 `.github/dependabot.yml` checks GitHub Actions updates once a week and
 groups them into one pull request. It does not update npm packages and

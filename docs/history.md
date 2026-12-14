@@ -55,6 +55,7 @@ Former file: `docs/SRS/srs.log`. One line per record.
 2026-12-15 | DOCS-002 | Docs flattened, history moved to docs/history.md, current pages rewritten in plain English; link/anchor check, lint and build passed; documentation verified only | history.md#docs-002--execution-note-01-2026-12-15
 2026-12-15 | CLEAN-001 | File audit: no dead tracked files; deleted stale setup logs and dist/ output; lint/build/link checks passed | history.md#clean-001--note-01
 2026-12-15 | DEPS-001 | Fixed 17 audit vulnerabilities (audit fix, @typescript-eslint 8.76, scoped glob overrides); audit/lint/build/Storybook pass locally; remote CI pending push | history.md#deps-001--note-01
+2026-12-15 | PERF-001 | CI split into parallel check/build jobs, Storybook own path-gated workflow, docs-only pushes skipped; YAML and path simulation verified; remote triggers pending push | history.md#perf-001--note-01
 ```
 
 ## Sprint 001 book
@@ -1154,3 +1155,50 @@ Former file: `docs/backlog/notes/2026-12-15-DOCS-002-01.md`.
   checks re-run. No device or deployment claim.
 - Follow-up: Push these changes, confirm `web-build` is green on
   `main`, then merge Dependabot PR #1 and confirm its checks pass.
+
+## PERF-001 — note 01
+
+- Date / status: 2026-12-15 / Done — source and build checks
+- Intent and authorization: User asked to optimize build time, cut
+  unneeded testing, and use GitHub Actions features. No gate is
+  weakened: audit stays at `--audit-level=low`, lint stays
+  `--max-warnings 0`, and build plus Storybook still run on relevant
+  changes.
+- Requirement / backlog: New item `PERF-001` in [backlog](backlog.md).
+  Acceptance: docs/markdown-only pushes trigger no workflow; code
+  pushes run check and build jobs in parallel; Storybook runs only
+  when source, Storybook, or build-affecting files change; both
+  workflow files parse as valid YAML; local step timings recorded.
+- Files changed / inherited dirty state: Uncommitted DOCS-002,
+  CLEAN-001, and DEPS-001 changes are in the working tree. DEPS-001
+  made `npm audit` pass, so CI timing is measured from a green base.
+- Decision and reason: Measured first. Last green GitHub run
+  (2026-10-28) took 48s: setup 6s, install 9s, audit 1s, lint 1s,
+  build 8s, Storybook 11s, upload 3s. Local sequential timing of the
+  same commands: 15.7s total, Storybook the largest step (6.4s).
+  Changes: (1) `web-build.yml` now has two parallel jobs, `check`
+  (audit + lint) and `build` (build + artifact upload), and skips
+  docs-only pushes with `paths-ignore` for `docs/**`, `*.md`, and
+  issue templates. (2) Storybook moved to its own workflow gated by
+  `paths` (source, `.storybook/`, build configs, package files), so
+  it runs in parallel on code changes and not at all otherwise.
+  (3) Per-job timeout 15m to 10m. Trade-off: setup and install run in
+  three runners instead of one, so total runner time rises while
+  wall-clock time falls (estimated 48s to about 31s for a code push,
+  and zero runs for a docs-only push). Only official, SHA-pinned
+  actions are used; no third-party path-filter action.
+- Checks: both workflow files parse with the YAML parser in
+  `node_modules`; path simulation for seven change sets (docs-only,
+  root markdown, issue template, source, lockfile-only, workflow-only,
+  docs+source) gave the expected run/skip result for each workflow;
+  local timed steps after DEPS-001 all exit 0 (install 3.8s, audit
+  0.5s, lint 1.1s, build 3.9s, Storybook 6.4s); Markdown link check
+  and `git diff --check` on the final tree.
+- Limits: Trigger behavior can only be proven by a real push to
+  GitHub; until then it rests on YAML review and pattern simulation
+  (approximate glob matching). The estimate uses October runner
+  timings; queue delay varies. The `build` job uploads its artifact
+  independently, so an artifact can exist while the workflow is red
+  from the `check` job. No device or deployment claim.
+- Follow-up: Push, watch the first runs, and confirm a docs-only push
+  creates no run. Merge Dependabot PR #1 after the push is green.
