@@ -117,8 +117,8 @@ const EditLabelModal = ({
   );
 };
 
-const actionButtonStyles =
-  "flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-base-content/15 bg-base-100 px-2 py-2 text-xs font-medium transition enabled:hover:border-primary enabled:hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
+const iconButtonStyles =
+  "flex size-8 shrink-0 items-center justify-center rounded-lg border border-base-content/15 bg-base-100 transition enabled:hover:border-primary enabled:hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
 
 export const LayerPicker = ({
   layers,
@@ -204,18 +204,48 @@ export const LayerPicker = ({
             {layer_items.length} layer{layer_items.length === 1 ? "" : "s"}
           </p>
         </div>
-        {onAddClicked && (
-          <button
-            type="button"
-            aria-label="Add layer"
-            title="Add layer"
-            disabled={!canAdd}
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-base-content/15 bg-base-100 hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            onClick={onAddClicked}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-          </button>
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {onLayerNameChanged && (
+            <button
+              type="button"
+              className={iconButtonStyles}
+              disabled={!selectedLayer}
+              aria-label={
+                selectedLayer
+                  ? `Rename layer ${selectedLayer.name}`
+                  : "Rename layer"
+              }
+              title="Rename layer"
+              onClick={() => selectedLayer && setEditLabelData(selectedLayer)}
+            >
+              <Pencil className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+          {onRemoveClicked && (
+            <button
+              type="button"
+              className={iconButtonStyles}
+              aria-label="Remove selected layer"
+              title="Remove layer"
+              disabled={!canRemove}
+              onClick={onRemoveClicked}
+            >
+              <Minus className="size-4" aria-hidden="true" />
+            </button>
+          )}
+          {onAddClicked && (
+            <button
+              type="button"
+              aria-label="Add layer"
+              title="Add layer"
+              disabled={!canAdd}
+              className={iconButtonStyles}
+              onClick={onAddClicked}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
       <ListBox
@@ -267,39 +297,6 @@ export const LayerPicker = ({
           </ListBoxItem>
         )}
       </ListBox>
-
-      {(onLayerNameChanged || onRemoveClicked) && (
-        <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-base-content/10 pt-2">
-          {onLayerNameChanged && (
-            <button
-              type="button"
-              className={actionButtonStyles}
-              disabled={!selectedLayer}
-              aria-label={
-                selectedLayer
-                  ? `Rename layer ${selectedLayer.name}`
-                  : "Rename layer"
-              }
-              onClick={() => selectedLayer && setEditLabelData(selectedLayer)}
-            >
-              <Pencil className="size-3.5" aria-hidden="true" />
-              Rename
-            </button>
-          )}
-          {onRemoveClicked && (
-            <button
-              type="button"
-              className={actionButtonStyles}
-              aria-label="Remove selected layer"
-              disabled={!canRemove}
-              onClick={onRemoveClicked}
-            >
-              <Minus className="size-3.5" aria-hidden="true" />
-              Remove
-            </button>
-          )}
-        </div>
-      )}
 
       {onLayerMoved && layer_items.length > 1 && (
         <p className="shrink-0 text-xs leading-5 text-base-content/50">
