@@ -273,7 +273,7 @@ export const ConnectScreen = ({
               href="#/qmk-probe"
               className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
-              Probe a QMK/VIA board
+              Open the QMK/VIA/Vial editor
             </a>{" "}
             over WebHID.
           </p>
