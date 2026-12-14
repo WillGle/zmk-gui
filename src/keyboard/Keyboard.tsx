@@ -933,7 +933,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
             onLayerNameChanged={changeLayerName}
           />
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-base-content/10 px-4 py-2 text-[11px] text-base-content/40">
+        <div className="flex shrink-0 flex-col items-start gap-1 border-t border-base-content/10 px-4 py-2.5 text-xs text-base-content/50">
           <span className="truncate">
             Fork of{" "}
             <a
@@ -953,7 +953,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
             aria-label="GitHub repository WillGle/zmk-gui"
             className="inline-flex shrink-0 items-center gap-1.5 transition hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <Github className="size-3.5" aria-hidden="true" />
+            <Github className="size-4" aria-hidden="true" />
             WillGle/zmk-gui
           </a>
         </div>
