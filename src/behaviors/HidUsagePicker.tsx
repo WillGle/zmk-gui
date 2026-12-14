@@ -196,7 +196,7 @@ export const HidUsagePicker = ({
           </div>
         )}
 
-        <div className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1.5 overflow-y-auto rounded-xl border border-base-content/10 bg-base-200/60 p-2 lg:max-h-[30rem]">
+        <div className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-1.5 overflow-y-auto rounded-xl border border-base-content/10 bg-base-200/60 p-2 lg:max-h-[36rem] lg:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]">
           {activeUsages.length === 0 ? (
             <p className="col-span-full py-6 text-center text-sm text-base-content/55">
               No keys match “{query.trim()}”.
@@ -217,7 +217,7 @@ export const HidUsagePicker = ({
                   aria-pressed={selected}
                   title={usage.Name}
                   onClick={() => selectionChanged(usageValue)}
-                  className={`flex min-h-11 min-w-0 items-center justify-center rounded-lg border px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                  className={`flex min-h-11 min-w-0 items-center justify-center rounded-lg border px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent lg:min-h-14 lg:text-sm ${
                     selected
                       ? "border-primary bg-primary text-primary-content"
                       : "border-base-content/10 bg-base-100 text-base-content/75 hover:border-primary hover:text-primary"
@@ -236,7 +236,7 @@ export const HidUsagePicker = ({
 
       <CheckboxGroup
         aria-label="Implicit Modifiers"
-        className="flex min-w-0 flex-col gap-1.5 lg:w-40 lg:shrink-0"
+        className="flex min-w-0 flex-col gap-1.5 lg:sticky lg:top-0 lg:w-48 lg:shrink-0 lg:self-start"
         value={mods}
         onChange={modifiersChanged}
       >
@@ -249,7 +249,7 @@ export const HidUsagePicker = ({
             <Checkbox
               key={m}
               value={m.toLocaleString()}
-              className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-base-content/15 bg-base-200 px-2 text-xs hover:border-primary rac-selected:border-primary rac-selected:bg-primary rac-selected:text-primary-content rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"
+              className="flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-base-content/15 bg-base-200 px-2 text-xs hover:border-primary rac-selected:border-primary rac-selected:bg-primary rac-selected:text-primary-content rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent lg:min-h-11 lg:text-sm"
             >
               {({ isSelected }) => (
                 <>
