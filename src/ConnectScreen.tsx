@@ -260,23 +260,49 @@ export const ConnectScreen = ({
           <p className="mt-4 text-center text-xs leading-5 text-base-content/60">
             No editing happens offline. A connected keyboard is always required.
           </p>
-          <p className="mt-2 text-center text-sm text-base-content/70">
-            Just want to check your keys?{" "}
+
+          <div className="mt-3 flex flex-col gap-3">
             <a
               href="#/keytest"
-              className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              className="group flex w-full items-center gap-3 rounded-xl border border-base-content/15 bg-base-200/60 p-3 text-left transition hover:border-primary hover:bg-base-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              Open Keytest
-            </a>{" "}
-            — no device connection needed.{" "}
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-base-100 text-primary shadow-sm">
+                <Keyboard className="size-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">Keytest</span>
+                <span className="mt-0.5 block text-sm leading-5 text-base-content/65">
+                  Test every key on your keyboard in the browser — no device
+                  connection needed.
+                </span>
+              </span>
+              <ChevronRight
+                className="size-4 shrink-0 text-base-content/40 transition group-hover:translate-x-0.5 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </a>
             <a
               href="#/qmk-probe"
-              className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              className="group flex w-full items-center gap-3 rounded-xl border border-base-content/15 bg-base-200/60 p-3 text-left transition hover:border-primary hover:bg-base-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
-              Open the QMK/VIA/Vial editor
-            </a>{" "}
-            over WebHID.
-          </p>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-base-100 text-primary shadow-sm">
+                <Cable className="size-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">
+                  QMK / VIA / Vial editor
+                </span>
+                <span className="mt-0.5 block text-sm leading-5 text-base-content/65">
+                  Edit a QMK/VIA/Vial board over WebHID — keymap, lighting,
+                  encoders, tap dance, combos, and macros.
+                </span>
+              </span>
+              <ChevronRight
+                className="size-4 shrink-0 text-base-content/40 transition group-hover:translate-x-0.5 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
         </div>
       </main>
       <AppFooter
