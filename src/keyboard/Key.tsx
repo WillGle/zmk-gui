@@ -1,5 +1,6 @@
 import { PropsWithChildren } from "react";
 import BehaviorShortNames from "./behavior-short-names.json";
+import { fitTextFontSize } from "./fitText";
 
 interface KeyProps {
   selected?: boolean;
@@ -15,26 +16,17 @@ interface BehaviorShortName {
   short?: string;
 }
 
-const MAX_HEADER_LENGTH = 9;
 const shortNames: Record<string, BehaviorShortName> = BehaviorShortNames;
 
 const shortenHeader = (header: string | undefined) => {
-  if(typeof header === "undefined"){
+  if (typeof header === "undefined") {
     return "";
   }
   // Empty string is a valid header for behaviors where we don't want to see a header, which is falsy
   // So we use an undefined check here
   const shortName = shortNames[header]?.short;
-  if (typeof shortName !== "undefined") {
-    return shortName;
-  } else if (header.length > MAX_HEADER_LENGTH) {
-    const words = header.split(/[\s,-]+/);
-    const lettersPerWord = Math.trunc(MAX_HEADER_LENGTH / words.length);
-    return words.map((word) => (word.substring(0,lettersPerWord))).join("");
-  } else {
-    return header;
-  }
-}
+  return typeof shortName !== "undefined" ? shortName : header;
+};
 
 export const Key = ({
   selected = false,
@@ -49,11 +41,9 @@ export const Key = ({
   const pixelWidth = width * oneU - 2;
   const pixelHeight = height * oneU - 2;
   const headerLabel = shortenHeader(header);
-  // Shrink long behavior names to fit instead of truncating them with an ellipsis.
-  const headerFontSize = Math.min(
-    9,
-    Math.max(6, ((pixelWidth - 6) / Math.max(headerLabel.length, 1)) * 1.8),
-  );
+  // Shrink long behavior names to fit (wrapping by word over at most two
+  // lines) instead of truncating them or cutting words apart.
+  const headerFontSize = fitTextFontSize(headerLabel, pixelWidth, 2, 9, 5.5);
 
   return (
     <button
@@ -61,7 +51,7 @@ export const Key = ({
       aria-label={label}
       aria-pressed={selected}
       title={label || header}
-      className={`group rounded-md relative flex flex-col p-0.5 cursor-pointer border border-solid transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "bg-primary text-primary-content border-primary ring-2 ring-primary ring-offset-2 ring-offset-base-300" : "bg-base-100 text-base-content border-base-content/20 hover:bg-base-200 hover:border-primary"}`}
+      className={`group rounded-md relative flex flex-col overflow-hidden p-0.5 cursor-pointer border border-solid transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "bg-primary text-primary-content border-primary ring-2 ring-primary ring-offset-2 ring-offset-base-300" : "bg-base-100 text-base-content border-base-content/20 hover:bg-base-200 hover:border-primary"}`}
       style={{
         width: `${pixelWidth}px`,
         height: `${pixelHeight}px`,
@@ -70,8 +60,8 @@ export const Key = ({
     >
       {headerLabel && (
         <div
-          className="w-full shrink-0 overflow-hidden whitespace-nowrap text-center font-medium leading-[10px] opacity-90"
-          style={{ fontSize: `${headerFontSize}px` }}
+          className="line-clamp-2 w-full shrink-0 break-words px-0.5 text-center font-medium opacity-90"
+          style={{ fontSize: `${headerFontSize}px`, lineHeight: 1.15 }}
         >
           {headerLabel}
         </div>
