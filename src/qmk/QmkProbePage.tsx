@@ -836,6 +836,36 @@ export const QmkProbePage = () => {
     };
   }, [definition, keymapData, selectedLayer]);
 
+  const [keymapView, setKeymapView] = useState<"grid" | "matrix">("grid");
+
+  const matrixCells = useMemo(() => {
+    if (definition && keymapData) {
+      return definition.keys.filter(
+        (k) => keymapData[selectedLayer]?.[k.row]?.[k.col] !== undefined
+      );
+    }
+    const layerData = keymapData?.[selectedLayer];
+    if (!layerData) return [];
+    return layerData.flatMap((rowData, r) =>
+      rowData.map((_, c) => ({ row: r, col: c }))
+    );
+  }, [definition, keymapData, selectedLayer]);
+
+  const matrixPitchX = 44;
+  const matrixPitchY = 38;
+  const matrixPadX = 28;
+  const matrixPadY = 24;
+  const matrixDotX = (col: number) => matrixPadX + col * matrixPitchX + 20;
+  const matrixDotY = (row: number) => matrixPadY + row * matrixPitchY + 16;
+  const matrixCellsByRow = new Map<number, { row: number; col: number }[]>();
+  const matrixCellsByCol = new Map<number, { row: number; col: number }[]>();
+  for (const cell of matrixCells) {
+    matrixCellsByRow.set(cell.row, [...(matrixCellsByRow.get(cell.row) ?? []), cell].sort((a, b) => a.col - b.col));
+    matrixCellsByCol.set(cell.col, [...(matrixCellsByCol.get(cell.col) ?? []), cell].sort((a, b) => a.row - b.row));
+  }
+  const matrixWidth = matrixPadX + colsInput * matrixPitchX + 8;
+  const matrixHeight = matrixPadY + rowsInput * matrixPitchY + 8;
+
   const filteredBasicKeys = BASIC_KEYCODES.filter((k) => {
     const q = keySearch.trim().toLowerCase();
     return (
@@ -1094,25 +1124,163 @@ export const QmkProbePage = () => {
 
                 {keymapData && (
                   <>
-                    <div className="flex flex-wrap gap-1" role="tablist" aria-label="Layers">
-                      {keymapData.map((_, layerIndex) => (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1" role="tablist" aria-label="Layers">
+                        {keymapData.map((_, layerIndex) => (
+                          <button
+                            key={layerIndex}
+                            type="button"
+                            role="tab"
+                            aria-selected={selectedLayer === layerIndex}
+                            onClick={() => {
+                              setSelectedLayer(layerIndex);
+                              setSelectedCell(null);
+                            }}
+                            className={tabButtonStyles(selectedLayer === layerIndex)}
+                          >
+                            Layer {layerIndex}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="flex gap-1" role="group" aria-label="Keymap view">
                         <button
-                          key={layerIndex}
                           type="button"
-                          role="tab"
-                          aria-selected={selectedLayer === layerIndex}
-                          onClick={() => {
-                            setSelectedLayer(layerIndex);
-                            setSelectedCell(null);
-                          }}
-                          className={tabButtonStyles(selectedLayer === layerIndex)}
+                          aria-pressed={keymapView === "grid"}
+                          onClick={() => setKeymapView("grid")}
+                          className={tabButtonStyles(keymapView === "grid")}
                         >
-                          Layer {layerIndex}
+                          {definitionShape ? "Board shape" : "Matrix grid"}
                         </button>
-                      ))}
+                        <button
+                          type="button"
+                          aria-pressed={keymapView === "matrix"}
+                          onClick={() => setKeymapView("matrix")}
+                          className={tabButtonStyles(keymapView === "matrix")}
+                        >
+                          Matrix wiring
+                        </button>
+                      </div>
                     </div>
 
-                    {definitionShape ? (
+                    {keymapView === "matrix" ? (
+                      <div className="overflow-x-auto pb-1">
+                        <div
+                          className="relative"
+                          style={{ width: matrixWidth, height: matrixHeight }}
+                          role="group"
+                          aria-label="Matrix wiring diagram"
+                        >
+                          <svg
+                            className="absolute inset-0"
+                            width={matrixWidth}
+                            height={matrixHeight}
+                            aria-hidden="true"
+                          >
+                            {[...matrixCellsByRow.values()]
+                              .filter((cells) => cells.length > 1)
+                              .map((cells) => (
+                                <line
+                                  key={`row-${cells[0].row}`}
+                                  x1={matrixDotX(cells[0].col)}
+                                  y1={matrixDotY(cells[0].row)}
+                                  x2={matrixDotX(cells[cells.length - 1].col)}
+                                  y2={matrixDotY(cells[cells.length - 1].row)}
+                                  stroke="#ef4444"
+                                  strokeOpacity={0.75}
+                                  strokeWidth={1.5}
+                                />
+                              ))}
+                            {[...matrixCellsByCol.values()]
+                              .filter((cells) => cells.length > 1)
+                              .map((cells) => (
+                                <polyline
+                                  key={`col-${cells[0].col}`}
+                                  points={cells
+                                    .map(
+                                      (cell) =>
+                                        `${matrixDotX(cell.col)},${matrixDotY(cell.row)}`
+                                    )
+                                    .join(" ")}
+                                  fill="none"
+                                  stroke="#64748b"
+                                  strokeOpacity={0.9}
+                                  strokeWidth={1.5}
+                                />
+                              ))}
+                            {matrixCells.map((cell) => (
+                              <circle
+                                key={`dot-${cell.row}-${cell.col}`}
+                                cx={matrixDotX(cell.col)}
+                                cy={matrixDotY(cell.row)}
+                                r={3}
+                                fill="#64748b"
+                              />
+                            ))}
+                          </svg>
+                          {Array.from({ length: colsInput }, (_, c) => (
+                            <span
+                              key={`ch-${c}`}
+                              className="absolute text-center text-[11px] font-medium text-base-content/55"
+                              style={{
+                                left: matrixPadX + c * matrixPitchX,
+                                top: 2,
+                                width: 40,
+                              }}
+                            >
+                              {c}
+                            </span>
+                          ))}
+                          {Array.from({ length: rowsInput }, (_, r) => (
+                            <span
+                              key={`rh-${r}`}
+                              className="absolute text-right text-[11px] font-medium text-base-content/55"
+                              style={{
+                                left: 0,
+                                top: matrixPadY + r * matrixPitchY + 8,
+                                width: 20,
+                              }}
+                            >
+                              {r}
+                            </span>
+                          ))}
+                          {matrixCells.map((cell) => {
+                            const keycode =
+                              keymapData[selectedLayer]?.[cell.row]?.[cell.col] ?? 0;
+                            const selected =
+                              selectedCell?.row === cell.row &&
+                              selectedCell?.col === cell.col;
+                            return (
+                              <button
+                                key={`${cell.row}-${cell.col}`}
+                                type="button"
+                                aria-pressed={selected}
+                                aria-label={`Row ${cell.row} col ${cell.col}: ${decodeKeycode(keycode)}`}
+                                title={`Row ${cell.row} col ${cell.col}: 0x${keycode.toString(16).padStart(4, "0")} ${decodeKeycode(keycode)}`}
+                                onClick={() =>
+                                  setSelectedCell({ row: cell.row, col: cell.col })
+                                }
+                                className={`absolute rounded-md border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                                  selected
+                                    ? "border-primary bg-primary/20 ring-2 ring-primary"
+                                    : "border-transparent hover:border-primary/60 hover:bg-primary/10"
+                                }`}
+                                style={{
+                                  left: matrixPadX + cell.col * matrixPitchX,
+                                  top: matrixPadY + cell.row * matrixPitchY,
+                                  width: 40,
+                                  height: 32,
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                        <p className="mt-1 text-xs text-base-content/55">
+                          Red lines are matrix rows; grey lines connect cells
+                          in the same column. Click a cell to select that
+                          key position.
+                        </p>
+                      </div>
+                    ) : definitionShape ? (
                       <div className="overflow-x-auto pb-1">
                         <div
                           className="relative"
