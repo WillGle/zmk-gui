@@ -204,10 +204,7 @@ export const AppHeader = ({
           className="size-8 shrink-0 rounded-lg"
         />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold leading-4">ZMK Studio</p>
-          <p className="hidden truncate text-xs leading-4 text-base-content/55 sm:block">
-            Keymap Editor
-          </p>
+          <p className="truncate text-sm font-semibold leading-4">ZMK Editor</p>
         </div>
       </div>
 

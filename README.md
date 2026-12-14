@@ -1,8 +1,8 @@
-# Curve E Keymap Editor
+# ZMK Editor
 
-A web keymap editor based on ZMK Studio (Apache-2.0). It is made mainly
-for Curve E. Other keyboards work too, if the firmware speaks the ZMK
-Studio protocol and the browser supports USB or BLE.
+A web keymap editor based on ZMK Studio (Apache-2.0), for keyboards whose
+firmware speaks the ZMK Studio protocol and whose browser supports USB
+or BLE.
 
 The keyboard firmware gives the layout, layers, and bindings. Edits
 apply at once; press **Save** to keep them.

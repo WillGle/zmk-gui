@@ -212,10 +212,10 @@ export const AboutModal = ({ open, onClose }: AboutModalProps) => {
         </div>
         <div className="mt-4 flex flex-col gap-2 text-sm leading-6 text-base-content/80">
           <p>
-            Curve E Keymap Editor is a web-only fork of ZMK Studio, primarily used
-            with Curve E. Other keyboards with compatible ZMK Studio firmware and
-            browser USB/BLE support can also use the editor. The upstream project
-            and its sponsors are acknowledged below.
+            ZMK Editor is a web-only fork of ZMK Studio. It works with keyboards
+            whose firmware speaks the ZMK Studio protocol and whose browser
+            supports USB or BLE. The upstream project and its sponsors are
+            acknowledged below.
           </p>
           <p>
             ZMK Studio is made possible thanks to the generous donation of time

@@ -193,12 +193,7 @@ export const ConnectScreen = ({
               className="size-11 rounded-xl shadow-sm"
             />
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                ZMK Studio
-              </p>
-              <h1 className="truncate text-xl font-semibold">
-                Keymap Editor
-              </h1>
+              <h1 className="truncate text-xl font-semibold">ZMK Editor</h1>
             </div>
             <div className="ml-auto shrink-0">
               <ThemePicker />
