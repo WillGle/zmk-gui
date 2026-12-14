@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, Cable, Unplug } from "lucide-react";
 
 import { ThemePicker } from "../theme/ThemePicker";
@@ -14,15 +14,25 @@ import {
   type LayerKeyKind,
 } from "./keycodes";
 import {
+  buildGetEncoder,
   buildGetKeyboardValue,
   buildGetKeycode,
   buildGetLayerCount,
   buildGetProtocolVersion,
+  buildLightingGet,
+  buildLightingSave,
+  buildLightingSet,
   buildMacroGetBufferSize,
   buildMacroGetCount,
+  buildSetEncoder,
   buildSetKeycode,
+  buildVialGetEncoder,
+  buildVialRgbSetMode,
+  buildVialRgbSupported,
+  buildVialSetEncoder,
   DYNAMIC_OP,
   getWebHid,
+  LIGHTING_IDS,
   packAltRepeatEntry,
   packFiveU16Entry,
   packKeyOverrideEntry,
@@ -31,9 +41,14 @@ import {
   parseKeyOverrideEntry,
   parseKeycode,
   parseLayerCount,
+  parseLightingByte,
   parseMacroBufferSize,
   parseMacroCount,
   parseProtocolVersion,
+  parseVialEncoder,
+  parseVialRgbInfo,
+  parseVialRgbMode,
+  parseVialRgbSupported,
   toHex,
   ViaClient,
   VIA_USAGE_PAGE,
@@ -41,12 +56,41 @@ import {
   type HidDeviceLike,
   type VialKeyboardId,
 } from "./viaClient";
+import {
+  decodeMacro,
+  formatMacroActions,
+  macroActionsToText,
+  parseMacroText,
+  serializeMacros,
+} from "./macro";
+import {
+  parseLayoutDefinition,
+  type ParsedDefinition,
+} from "./layoutDefinition";
+import { decompressLzmaAloneToString } from "./lzmaDecoder";
 
 // Unified VIA/Vial editor page: one WebHID transport, VIA basics for any
 // VIA-compatible board, Vial dynamic entries (tap dance, combos, key
 // overrides, alt-repeat) unlocked when the firmware reports Vial support.
 
-type TabId = "info" | "keymap" | "vial";
+type TabId = "info" | "keymap" | "vial" | "lighting" | "encoders";
+
+interface LightingState {
+  backlightBrightness: number;
+  backlightEffect: number;
+  rgblightBrightness: number;
+  rgblightEffect: number;
+  rgblightSpeed: number;
+  rgblightHue: number;
+  rgblightSaturation: number;
+  vialRgbMode: number;
+  vialRgbSpeed: number;
+  vialRgbHue: number;
+  vialRgbSaturation: number;
+  vialRgbValue: number;
+  vialRgbSupported: number[];
+  vialRgbMaxBrightness: number;
+}
 
 interface DeviceInfo {
   viaProtocol: number;
@@ -74,65 +118,6 @@ const MOD_BITS = [
   { bit: 0x04, name: "Alt" },
   { bit: 0x08, name: "Gui" },
 ] as const;
-
-const decodeMacro = (bytes: Uint8Array, advanced: boolean): string => {
-  const parts: string[] = [];
-  let text = "";
-  const flushText = () => {
-    if (text) {
-      parts.push(`"${text}"`);
-      text = "";
-    }
-  };
-  const pushAction = (kind: string, codes: number[]) => {
-    flushText();
-    parts.push(
-      `${kind}(${codes.map((c) => basicKeycodeLabel(c)).join("+")})`
-    );
-  };
-
-  let i = 0;
-  while (i < bytes.length) {
-    if (advanced && bytes[i] === 0x01) {
-      const act = bytes[i + 1] ?? 0;
-      if (act >= 1 && act <= 3 && i + 2 < bytes.length) {
-        pushAction(["Tap", "Down", "Up"][act - 1], [bytes[i + 2]]);
-        i += 3;
-        continue;
-      }
-      if (act >= 5 && act <= 7 && i + 3 < bytes.length) {
-        let kc = (bytes[i + 2] ?? 0) | ((bytes[i + 3] ?? 0) << 8);
-        if (kc > 0xff00) kc = (kc & 0xff) << 8;
-        pushAction(
-          ["Tap", "Down", "Up"][act - 5],
-          [kc <= 0xff ? kc : kc]
-        );
-        i += 4;
-        continue;
-      }
-      if (act === 4 && i + 3 < bytes.length) {
-        const delay =
-          ((bytes[i + 2] ?? 1) - 1) + ((bytes[i + 3] ?? 1) - 1) * 255;
-        flushText();
-        parts.push(`Delay(${delay}ms)`);
-        i += 4;
-        continue;
-      }
-      i += 2;
-      continue;
-    }
-    if (!advanced && bytes[i] >= 1 && bytes[i] <= 3 && i + 1 < bytes.length) {
-      pushAction(["Tap", "Down", "Up"][bytes[i] - 1], [bytes[i + 1]]);
-      i += 2;
-      continue;
-    }
-    const ch = bytes[i];
-    text += ch >= 32 && ch < 127 ? String.fromCharCode(ch) : "·";
-    i++;
-  }
-  flushText();
-  return parts.join(" ");
-};
 
 interface DynamicEntryListProps {
   title: string;
@@ -226,6 +211,40 @@ const DynamicEntryList = ({
   </section>
 );
 
+const SliderField = ({
+  label,
+  value,
+  max = 255,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  max?: number;
+  onChange: (value: number) => void;
+}) => (
+  <label className="flex flex-col gap-1 text-xs font-medium text-base-content/60">
+    {label}
+    <span className="flex items-center gap-2">
+      <input
+        type="range"
+        min={0}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-36 accent-primary"
+      />
+      <input
+        type="number"
+        min={0}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value) || 0)}
+        className="h-9 w-20 rounded-lg border border-base-content/15 bg-base-100 px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+      />
+    </span>
+  </label>
+);
+
 export const QmkProbePage = () => {
   const supported = getWebHid() !== undefined;
   const clientRef = useRef<ViaClient | null>(null);
@@ -259,6 +278,35 @@ export const QmkProbePage = () => {
   const [macroCount, setMacroCount] = useState<number | null>(null);
   const [macroBufferSize, setMacroBufferSize] = useState<number | null>(null);
   const [macroTexts, setMacroTexts] = useState<string[]>([]);
+  const [macroDrafts, setMacroDrafts] = useState<string[]>([]);
+
+  // Layout definition (Vial) state
+  const [definition, setDefinition] = useState<ParsedDefinition | null>(null);
+  const [definitionStatus, setDefinitionStatus] = useState<string>();
+
+  // Lighting state
+  const [lighting, setLighting] = useState<LightingState>({
+    backlightBrightness: 0,
+    backlightEffect: 0,
+    rgblightBrightness: 0,
+    rgblightEffect: 0,
+    rgblightSpeed: 0,
+    rgblightHue: 0,
+    rgblightSaturation: 0,
+    vialRgbMode: 0,
+    vialRgbSpeed: 0,
+    vialRgbHue: 0,
+    vialRgbSaturation: 0,
+    vialRgbValue: 0,
+    vialRgbSupported: [],
+    vialRgbMaxBrightness: 255,
+  });
+  const [lightingLoaded, setLightingLoaded] = useState(false);
+
+  // Encoder state: [layer][index][direction(0=cw,1=ccw)]
+  const [encoderCount, setEncoderCount] = useState(1);
+  const [encoderLayer, setEncoderLayer] = useState(0);
+  const [encoderValues, setEncoderValues] = useState<number[][][]>([]);
 
   // Macro single-read state (Info tab)
   const [layer, setLayer] = useState(0);
@@ -293,6 +341,28 @@ export const QmkProbePage = () => {
     } finally {
       setBusy(false);
     }
+  };
+
+  const fetchDefinition = async (client: ViaClient) => {
+    const compressed = await client.getDefinitionCompressed();
+    if (compressed.length === 0) return null;
+    const parsed = parseLayoutDefinition(
+      JSON.parse(decompressLzmaAloneToString(compressed)) as unknown
+    );
+    if (parsed) {
+      if (parsed.rows > 0) setRowsInput(parsed.rows);
+      if (parsed.cols > 0) setColsInput(parsed.cols);
+      setDefinition(parsed);
+      setDefinitionStatus(
+        `${parsed.name ?? "Firmware definition"}: ${parsed.keys.length} keys, ${parsed.encoders.length} encoders (true-shape layout)`
+      );
+      if (parsed.encoders.length > 0) {
+        setEncoderCount(
+          Math.max(...parsed.encoders.map((e) => e.index + 1))
+        );
+      }
+    }
+    return parsed;
   };
 
   const connect = async () => {
@@ -375,6 +445,11 @@ export const QmkProbePage = () => {
         } catch {
           // Dynamic entries are optional; the VIA basics still work.
         }
+        try {
+          await fetchDefinition(client);
+        } catch {
+          // Definition fetch is best-effort; matrix entry remains.
+        }
       }
     } catch (err) {
       setError(
@@ -393,6 +468,12 @@ export const QmkProbePage = () => {
     setCounts(null);
     setKeymapData(null);
     setSelectedCell(null);
+    setDefinition(null);
+    setDefinitionStatus(undefined);
+    setLightingLoaded(false);
+    setEncoderValues([]);
+    setMacroTexts([]);
+    setMacroDrafts([]);
     setError(undefined);
   };
 
@@ -420,12 +501,195 @@ export const QmkProbePage = () => {
         }
         while (segments.length < count) segments.push(new Uint8Array(0));
         const advanced = (info?.vial?.vialProtocol ?? 0) >= 2;
-        setMacroTexts(segments.map((s) => decodeMacro(s, advanced)));
+        const actions = segments.map((s) => decodeMacro(s, advanced));
+        setMacroTexts(actions.map(formatMacroActions));
+        setMacroDrafts(actions.map(macroActionsToText));
       } else {
         setMacroTexts([]);
+        setMacroDrafts([]);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load macros.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveMacros = async () => {
+    const client = clientRef.current;
+    if (!client || busy || macroBufferSize === null) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const advanced = (info?.vial?.vialProtocol ?? 0) >= 2;
+      const parsed = macroDrafts.map((draft) => parseMacroText(draft));
+      const serialized = serializeMacros(parsed, advanced);
+      if (serialized.length > macroBufferSize) {
+        throw new Error(
+          `Macros need ${serialized.length} bytes but the device buffer is ${macroBufferSize} bytes.`
+        );
+      }
+      await client.setMacroBuffer(serialized);
+      setMacroTexts(parsed.map(formatMacroActions));
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `${err.message} (some firmwares also require the keyboard to be unlocked before macro writes stick)`
+          : "Failed to save macros."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const loadLighting = async () => {
+    const client = clientRef.current;
+    if (!client || busy) return;
+    setBusy(true);
+    setError(undefined);
+    const readByte = async (id: number) => {
+      try {
+        return parseLightingByte(
+          await client.request(buildLightingGet(id))
+        );
+      } catch {
+        return 0;
+      }
+    };
+    try {
+      const next: LightingState = {
+        backlightBrightness: await readByte(LIGHTING_IDS.backlightBrightness),
+        backlightEffect: await readByte(LIGHTING_IDS.backlightEffect),
+        rgblightBrightness: await readByte(LIGHTING_IDS.rgblightBrightness),
+        rgblightEffect: await readByte(LIGHTING_IDS.rgblightEffect),
+        rgblightSpeed: await readByte(LIGHTING_IDS.rgblightEffectSpeed),
+        rgblightHue: 0,
+        rgblightSaturation: 0,
+        vialRgbMode: 0,
+        vialRgbSpeed: 0,
+        vialRgbHue: 0,
+        vialRgbSaturation: 0,
+        vialRgbValue: 0,
+        vialRgbSupported: [],
+        vialRgbMaxBrightness: 255,
+      };
+      try {
+        const color = await client.request(
+          buildLightingGet(LIGHTING_IDS.rgblightColor)
+        );
+        next.rgblightHue = color[2] ?? 0;
+        next.rgblightSaturation = color[3] ?? 0;
+      } catch {
+        // rgblight unsupported on this board
+      }
+      try {
+        const rgbInfo = parseVialRgbInfo(
+          await client.request(buildLightingGet(LIGHTING_IDS.vialRgbInfo))
+        );
+        if (rgbInfo.version === 1) {
+          next.vialRgbMaxBrightness = rgbInfo.maxBrightness;
+          const mode = parseVialRgbMode(
+            await client.request(buildLightingGet(LIGHTING_IDS.vialRgbMode))
+          );
+          next.vialRgbMode = mode.mode;
+          next.vialRgbSpeed = mode.speed;
+          next.vialRgbHue = mode.hue;
+          next.vialRgbSaturation = mode.saturation;
+          next.vialRgbValue = mode.value;
+          const supported = new Set<number>([0]);
+          let maxEffect = 0;
+          for (let iter = 0; iter < 20; iter++) {
+            const effects = parseVialRgbSupported(
+              await client.request(buildVialRgbSupported(maxEffect))
+            );
+            if (effects.length === 0) break;
+            for (const effect of effects) supported.add(effect);
+            maxEffect = Math.max(...effects);
+            if (maxEffect >= 0xffff) break;
+          }
+          next.vialRgbSupported = [...supported].sort((a, b) => a - b);
+        }
+      } catch {
+        // VialRGB unsupported on this board
+      }
+      setLighting(next);
+      setLightingLoaded(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load lighting.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const applyLighting = async (
+    sends: Array<() => Uint8Array>
+  ) => {
+    const client = clientRef.current;
+    if (!client || busy) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      for (const build of sends) await client.request(build());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to apply lighting.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const loadEncoders = async () => {
+    const client = clientRef.current;
+    if (!client || busy) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const layerTotal = info?.layerCount ?? keymapLayerCount;
+      const values: number[][][] = [];
+      for (let l = 0; l < layerTotal; l++) {
+        const layerValues: number[][] = [];
+        for (let idx = 0; idx < encoderCount; idx++) {
+          if (info?.vial) {
+            const parsed = parseVialEncoder(
+              await client.request(buildVialGetEncoder(l, idx))
+            );
+            layerValues.push([parsed.cw, parsed.ccw]);
+          } else {
+            const cw = parseKeycode(
+              await client.request(buildGetEncoder(l, idx, 0))
+            );
+            const ccw = parseKeycode(
+              await client.request(buildGetEncoder(l, idx, 1))
+            );
+            layerValues.push([cw, ccw]);
+          }
+        }
+        values.push(layerValues);
+      }
+      setEncoderValues(values);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load encoders."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveEncoder = async (index: number, direction: number) => {
+    const client = clientRef.current;
+    if (!client || busy) return;
+    const keycode = encoderValues[encoderLayer]?.[index]?.[direction];
+    if (keycode === undefined) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      await client.request(
+        info?.vial
+          ? buildVialSetEncoder(encoderLayer, index, direction, keycode)
+          : buildSetEncoder(encoderLayer, index, direction, keycode)
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save encoder.");
     } finally {
       setBusy(false);
     }
@@ -541,6 +805,21 @@ export const QmkProbePage = () => {
         : "bg-base-content/10 text-base-content/65 hover:text-base-content"
     }`;
 
+  const definitionShape = useMemo(() => {
+    if (!definition || !keymapData) return null;
+    const layerData = keymapData[selectedLayer];
+    if (!layerData) return null;
+    const usable = definition.keys.filter(
+      (k) => layerData[k.row]?.[k.col] !== undefined
+    );
+    if (usable.length === 0) return null;
+    return {
+      keys: usable,
+      widthUnits: Math.max(...usable.map((k) => k.x + k.w)),
+      heightUnits: Math.max(...usable.map((k) => k.y + k.h)),
+    };
+  }, [definition, keymapData, selectedLayer]);
+
   const filteredBasicKeys = BASIC_KEYCODES.filter((k) => {
     const q = keySearch.trim().toLowerCase();
     return (
@@ -641,6 +920,12 @@ export const QmkProbePage = () => {
               </button>
               <button type="button" role="tab" aria-selected={tab === "vial"} onClick={() => setTab("vial")} className={tabButtonStyles(tab === "vial")}>
                 Vial / Macros
+              </button>
+              <button type="button" role="tab" aria-selected={tab === "lighting"} onClick={() => setTab("lighting")} className={tabButtonStyles(tab === "lighting")}>
+                Lighting
+              </button>
+              <button type="button" role="tab" aria-selected={tab === "encoders"} onClick={() => setTab("encoders")} className={tabButtonStyles(tab === "encoders")}>
+                Encoders
               </button>
             </div>
 
@@ -754,9 +1039,40 @@ export const QmkProbePage = () => {
                   <button type="button" disabled={!device || busy} onClick={() => void readKeymap()} className={actionButtonStyles}>
                     Read full keymap
                   </button>
+                  <button
+                    type="button"
+                    disabled={!device || !info?.vial || busy}
+                    title={info?.vial ? "Fetch the layout definition stored in the firmware" : "Layout definitions need Vial firmware"}
+                    onClick={() => {
+                      const client = clientRef.current;
+                      if (!client) return;
+                      setBusy(true);
+                      setError(undefined);
+                      void fetchDefinition(client)
+                        .then((parsed) => {
+                          if (!parsed) {
+                            setDefinitionStatus("Firmware returned no usable layout definition.");
+                          }
+                        })
+                        .catch((err: unknown) =>
+                          setError(err instanceof Error ? err.message : "Failed to fetch definition.")
+                        )
+                        .finally(() => setBusy(false));
+                    }}
+                    className={actionButtonStyles}
+                  >
+                    Fetch layout definition
+                  </button>
                   <p className="max-w-md text-xs leading-5 text-base-content/55">
                     VIA does not report matrix size. Enter your board&apos;s
-                    rows/cols (e.g. 5×14 for a 65% board), then read.
+                    rows/cols (e.g. 5×14 for a 65% board), then read. Vial
+                    boards can fetch their built-in definition to render the
+                    true board shape.
+                    {definitionStatus && (
+                      <span className="mt-1 block font-medium text-primary">
+                        {definitionStatus}
+                      </span>
+                    )}
                   </p>
                 </div>
 
@@ -780,33 +1096,79 @@ export const QmkProbePage = () => {
                       ))}
                     </div>
 
-                    <div
-                      className="grid gap-1 overflow-x-auto pb-1"
-                      style={{ gridTemplateColumns: `repeat(${colsInput}, minmax(3.5rem, 1fr))` }}
-                    >
-                      {keymapData[selectedLayer]?.flatMap((rowData, r) =>
-                        rowData.map((keycode, c) => {
-                          const selected =
-                            selectedCell?.row === r && selectedCell?.col === c;
-                          return (
-                            <button
-                              key={`${r}-${c}`}
-                              type="button"
-                              aria-pressed={selected}
-                              title={`Layer ${selectedLayer} row ${r} col ${c}: 0x${keycode.toString(16).padStart(4, "0")}`}
-                              onClick={() => setSelectedCell({ row: r, col: c })}
-                              className={`flex h-11 min-w-0 items-center justify-center rounded-lg border px-1 text-center text-[11px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
-                                selected
-                                  ? "border-primary bg-primary text-primary-content"
-                                  : "border-base-content/10 bg-base-100 text-base-content/75 hover:border-primary hover:text-primary"
-                              }`}
-                            >
-                              <span className="min-w-0 break-words">{decodeKeycode(keycode)}</span>
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
+                    {definitionShape ? (
+                      <div className="overflow-x-auto pb-1">
+                        <div
+                          className="relative"
+                          style={{
+                            width: definitionShape.widthUnits * 56,
+                            height: definitionShape.heightUnits * 56,
+                          }}
+                        >
+                          {definitionShape.keys.map((defKey) => {
+                            const keycode =
+                              keymapData[selectedLayer]?.[defKey.row]?.[defKey.col] ?? 0;
+                            const selected =
+                              selectedCell?.row === defKey.row &&
+                              selectedCell?.col === defKey.col;
+                            return (
+                              <button
+                                key={`${defKey.row}-${defKey.col}`}
+                                type="button"
+                                aria-pressed={selected}
+                                title={`Layer ${selectedLayer} row ${defKey.row} col ${defKey.col}: 0x${keycode.toString(16).padStart(4, "0")}`}
+                                onClick={() =>
+                                  setSelectedCell({ row: defKey.row, col: defKey.col })
+                                }
+                                className={`absolute flex items-center justify-center rounded-lg border px-1 text-center text-[11px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                                  selected
+                                    ? "border-primary bg-primary text-primary-content"
+                                    : "border-base-content/10 bg-base-100 text-base-content/75 hover:border-primary hover:text-primary"
+                                }`}
+                                style={{
+                                  left: defKey.x * 56 + 3,
+                                  top: defKey.y * 56 + 3,
+                                  width: defKey.w * 56 - 6,
+                                  height: defKey.h * 56 - 6,
+                                }}
+                              >
+                                <span className="min-w-0 break-words">
+                                  {decodeKeycode(keycode)}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        className="grid gap-1 overflow-x-auto pb-1"
+                        style={{ gridTemplateColumns: `repeat(${colsInput}, minmax(3.5rem, 1fr))` }}
+                      >
+                        {keymapData[selectedLayer]?.flatMap((rowData, r) =>
+                          rowData.map((keycode, c) => {
+                            const selected =
+                              selectedCell?.row === r && selectedCell?.col === c;
+                            return (
+                              <button
+                                key={`${r}-${c}`}
+                                type="button"
+                                aria-pressed={selected}
+                                title={`Layer ${selectedLayer} row ${r} col ${c}: 0x${keycode.toString(16).padStart(4, "0")}`}
+                                onClick={() => setSelectedCell({ row: r, col: c })}
+                                className={`flex h-11 min-w-0 items-center justify-center rounded-lg border px-1 text-center text-[11px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                                  selected
+                                    ? "border-primary bg-primary text-primary-content"
+                                    : "border-base-content/10 bg-base-100 text-base-content/75 hover:border-primary hover:text-primary"
+                                }`}
+                              >
+                                <span className="min-w-0 break-words">{decodeKeycode(keycode)}</span>
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    )}
 
                     <div className="rounded-2xl border border-base-content/10 bg-base-200 p-4 shadow-sm">
                       <h3 className="text-sm font-semibold">
@@ -971,6 +1333,237 @@ export const QmkProbePage = () => {
               </div>
             )}
 
+            {tab === "lighting" && (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" disabled={!device || busy} onClick={() => void loadLighting()} className={actionButtonStyles}>
+                    Load lighting
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!device || busy || !lightingLoaded}
+                    onClick={() => void applyLighting([() => buildLightingSave()])}
+                    className={actionButtonStyles}
+                  >
+                    Save lighting to EEPROM
+                  </button>
+                  <p className="max-w-lg text-xs leading-5 text-base-content/55">
+                    Values are read from the device; unsupported groups stay
+                    at zero. Apply sends the change immediately.
+                  </p>
+                </div>
+                {!lightingLoaded ? (
+                  <p className="rounded-xl border border-dashed border-base-content/20 px-4 py-6 text-center text-sm italic text-base-content/50">
+                    Load lighting to read this board&apos;s backlight,
+                    underglow, and VialRGB state.
+                  </p>
+                ) : (
+                  <>
+                    <section className="rounded-2xl border border-base-content/10 bg-base-200 p-4 shadow-sm">
+                      <h3 className="text-sm font-semibold">Backlight</h3>
+                      <div className="mt-3 flex flex-wrap items-end gap-4">
+                        <SliderField label="Brightness" value={lighting.backlightBrightness} onChange={(v) => setLighting((s) => ({ ...s, backlightBrightness: v }))} />
+                        <label className="flex flex-col gap-1 text-xs font-medium text-base-content/60">
+                          Effect
+                          <input type="number" min={0} max={255} value={lighting.backlightEffect} onChange={(e) => setLighting((s) => ({ ...s, backlightEffect: Number(e.target.value) || 0 }))} className={numberInputStyles} />
+                        </label>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void applyLighting([
+                              () => buildLightingSet(LIGHTING_IDS.backlightBrightness, [lighting.backlightBrightness]),
+                              () => buildLightingSet(LIGHTING_IDS.backlightEffect, [lighting.backlightEffect]),
+                            ])
+                          }
+                          className={actionButtonStyles}
+                        >
+                          Apply backlight
+                        </button>
+                      </div>
+                    </section>
+                    <section className="rounded-2xl border border-base-content/10 bg-base-200 p-4 shadow-sm">
+                      <h3 className="text-sm font-semibold">RGBlight (underglow)</h3>
+                      <div className="mt-3 flex flex-wrap items-end gap-4">
+                        <SliderField label="Brightness" value={lighting.rgblightBrightness} onChange={(v) => setLighting((s) => ({ ...s, rgblightBrightness: v }))} />
+                        <SliderField label="Effect speed" value={lighting.rgblightSpeed} onChange={(v) => setLighting((s) => ({ ...s, rgblightSpeed: v }))} />
+                        <SliderField label="Hue" value={lighting.rgblightHue} onChange={(v) => setLighting((s) => ({ ...s, rgblightHue: v }))} />
+                        <SliderField label="Saturation" value={lighting.rgblightSaturation} onChange={(v) => setLighting((s) => ({ ...s, rgblightSaturation: v }))} />
+                        <label className="flex flex-col gap-1 text-xs font-medium text-base-content/60">
+                          Effect
+                          <input type="number" min={0} max={255} value={lighting.rgblightEffect} onChange={(e) => setLighting((s) => ({ ...s, rgblightEffect: Number(e.target.value) || 0 }))} className={numberInputStyles} />
+                        </label>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void applyLighting([
+                              () => buildLightingSet(LIGHTING_IDS.rgblightBrightness, [lighting.rgblightBrightness]),
+                              () => buildLightingSet(LIGHTING_IDS.rgblightEffect, [lighting.rgblightEffect]),
+                              () => buildLightingSet(LIGHTING_IDS.rgblightEffectSpeed, [lighting.rgblightSpeed]),
+                              () => buildLightingSet(LIGHTING_IDS.rgblightColor, [lighting.rgblightHue, lighting.rgblightSaturation]),
+                            ])
+                          }
+                          className={actionButtonStyles}
+                        >
+                          Apply underglow
+                        </button>
+                      </div>
+                    </section>
+                    <section className="rounded-2xl border border-base-content/10 bg-base-200 p-4 shadow-sm">
+                      <h3 className="text-sm font-semibold">VialRGB</h3>
+                      <div className="mt-3 flex flex-wrap items-end gap-4">
+                        <label className="flex flex-col gap-1 text-xs font-medium text-base-content/60">
+                          Effect
+                          {lighting.vialRgbSupported.length > 1 ? (
+                            <select
+                              value={lighting.vialRgbMode}
+                              onChange={(e) => setLighting((s) => ({ ...s, vialRgbMode: Number(e.target.value) || 0 }))}
+                              className="h-9 rounded-lg border border-base-content/15 bg-base-100 px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                            >
+                              {lighting.vialRgbSupported.map((effect) => (
+                                <option key={effect} value={effect}>
+                                  Effect {effect}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input type="number" min={0} value={lighting.vialRgbMode} onChange={(e) => setLighting((s) => ({ ...s, vialRgbMode: Number(e.target.value) || 0 }))} className={numberInputStyles} />
+                          )}
+                        </label>
+                        <SliderField label="Speed" value={lighting.vialRgbSpeed} onChange={(v) => setLighting((s) => ({ ...s, vialRgbSpeed: v }))} />
+                        <SliderField label="Hue" value={lighting.vialRgbHue} onChange={(v) => setLighting((s) => ({ ...s, vialRgbHue: v }))} />
+                        <SliderField label="Saturation" value={lighting.vialRgbSaturation} onChange={(v) => setLighting((s) => ({ ...s, vialRgbSaturation: v }))} />
+                        <SliderField label="Value (brightness)" max={lighting.vialRgbMaxBrightness || 255} value={lighting.vialRgbValue} onChange={(v) => setLighting((s) => ({ ...s, vialRgbValue: v }))} />
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void applyLighting([
+                              () =>
+                                buildVialRgbSetMode(
+                                  lighting.vialRgbMode,
+                                  lighting.vialRgbSpeed,
+                                  lighting.vialRgbHue,
+                                  lighting.vialRgbSaturation,
+                                  lighting.vialRgbValue
+                                ),
+                            ])
+                          }
+                          className={actionButtonStyles}
+                        >
+                          Apply VialRGB
+                        </button>
+                      </div>
+                      <p className="mt-2 text-xs leading-5 text-base-content/55">
+                        Max brightness reported by firmware:{" "}
+                        {lighting.vialRgbMaxBrightness}. Supported effects:{" "}
+                        {lighting.vialRgbSupported.length > 0
+                          ? lighting.vialRgbSupported.join(", ")
+                          : "none reported (VialRGB unsupported?)"}
+                        .
+                      </p>
+                    </section>
+                  </>
+                )}
+              </div>
+            )}
+
+            {tab === "encoders" && (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="flex flex-col gap-1 text-xs font-medium text-base-content/60">
+                    Encoder count
+                    <input type="number" min={1} max={8} value={encoderCount} onChange={(e) => setEncoderCount(Math.max(1, Number(e.target.value) || 1))} className={numberInputStyles} />
+                  </label>
+                  <button type="button" disabled={!device || busy} onClick={() => void loadEncoders()} className={actionButtonStyles}>
+                    Load encoders
+                  </button>
+                  <p className="max-w-md text-xs leading-5 text-base-content/55">
+                    {info?.vial
+                      ? "Uses Vial encoder commands."
+                      : "Uses standard VIA encoder commands (0x14/0x15)."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1" role="tablist" aria-label="Encoder layers">
+                  {Array.from({ length: keymapLayerCount }, (_, l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      role="tab"
+                      aria-selected={encoderLayer === l}
+                      onClick={() => setEncoderLayer(l)}
+                      className={tabButtonStyles(encoderLayer === l)}
+                    >
+                      Layer {l}
+                    </button>
+                  ))}
+                </div>
+                {encoderValues.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-base-content/20 px-4 py-6 text-center text-sm italic text-base-content/50">
+                    Load encoders to read each encoder&apos;s clockwise and
+                    counter-clockwise keycodes per layer.
+                  </p>
+                ) : (
+                  (encoderValues[encoderLayer] ?? []).map((pair, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-wrap items-end gap-3 rounded-2xl border border-base-content/10 bg-base-200 px-4 py-3 shadow-sm"
+                    >
+                      <span className="pb-2 text-sm font-semibold">Encoder {idx}</span>
+                      {(
+                        [
+                          { dir: 0, label: "Clockwise" },
+                          { dir: 1, label: "Counter-clockwise" },
+                        ] as const
+                      ).map(({ dir, label }) => {
+                        const value = pair[dir] ?? 0;
+                        return (
+                          <span key={dir} className="flex items-end gap-2">
+                            <label className="flex flex-col gap-1 text-xs font-medium text-base-content/60">
+                              {label}
+                              <input
+                                key={`${encoderLayer}-${idx}-${dir}-${value}`}
+                                defaultValue={`0x${value.toString(16)}`}
+                                onBlur={(e) => {
+                                  const parsed = parseKeycodeInput(e.target.value);
+                                  if (parsed !== undefined) {
+                                    setEncoderValues((prev) =>
+                                      prev.map((layerValues, li) =>
+                                        li === encoderLayer
+                                          ? layerValues.map((p, pi) =>
+                                              pi === idx
+                                                ? p.map((field, fi) => (fi === dir ? parsed : field))
+                                                : p
+                                            )
+                                          : layerValues
+                                      )
+                                    );
+                                  }
+                                }}
+                                className="h-9 w-28 rounded-lg border border-base-content/15 bg-base-100 px-2 font-mono text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                              />
+                              <span className="font-normal text-base-content/50">
+                                {decodeKeycode(value)}
+                              </span>
+                            </label>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void saveEncoder(idx, dir)}
+                              className={actionButtonStyles}
+                            >
+                              Save
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
             {tab === "vial" && (
               <div className="flex flex-col gap-4">
                 {!device ? (
@@ -1055,32 +1648,87 @@ export const QmkProbePage = () => {
                           : ""}
                       </span>
                     </h3>
-                    <button
-                      type="button"
-                      disabled={!device || busy}
-                      onClick={() => void loadMacros()}
-                      className={actionButtonStyles}
-                    >
-                      Load macros
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={!device || busy}
+                        onClick={() => void loadMacros()}
+                        className={actionButtonStyles}
+                      >
+                        Load macros
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!device || busy || macroDrafts.length === 0}
+                        onClick={() => void saveMacros()}
+                        className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-content transition hover:opacity-90 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                      >
+                        Save macros
+                      </button>
+                    </div>
                   </div>
-                  {macroTexts.length === 0 ? (
+                  <p className="mt-2 text-xs leading-5 text-base-content/55">
+                    Edit as text plus tokens like {"{TAP:A}"}, {"{DOWN:LShift}"},{" "}
+                    {"{UP:LShift}"}, {"{DELAY:100}"}. Keys accept labels (A,
+                    Enter) or hex (0x04). Some firmwares require the keyboard
+                    unlocked (hold the unlock keys shown by Vial) before
+                    macro writes stick.
+                  </p>
+                  {macroDrafts.length === 0 ? (
                     <p className="py-3 text-sm italic text-base-content/50">
                       {macroCount === null
-                        ? "Load to decode the device macro buffer (read-only in this phase)."
+                        ? "Load to decode and edit the device macro buffer."
                         : "No macros stored on this device."}
                     </p>
                   ) : (
-                    <ol className="mt-2 flex flex-col gap-1.5">
-                      {macroTexts.map((text, i) => (
-                        <li
-                          key={i}
-                          className="rounded-lg border border-base-content/10 bg-base-100 px-3 py-2 font-mono text-xs leading-5 [overflow-wrap:anywhere]"
-                        >
-                          <span className="font-semibold text-primary">M{i}</span>{" "}
-                          {text || <span className="text-base-content/40">(empty)</span>}
-                        </li>
-                      ))}
+                    <ol className="mt-2 flex flex-col gap-2">
+                      {macroDrafts.map((draft, i) => {
+                        let preview = "";
+                        let previewError = "";
+                        try {
+                          preview = formatMacroActions(parseMacroText(draft));
+                        } catch (err) {
+                          previewError =
+                            err instanceof Error ? err.message : "Parse error";
+                        }
+                        return (
+                          <li
+                            key={i}
+                            className="rounded-lg border border-base-content/10 bg-base-100 px-3 py-2"
+                          >
+                            <span className="font-mono text-xs font-semibold text-primary">
+                              M{i}
+                            </span>{" "}
+                            <span className="font-mono text-xs text-base-content/45">
+                              {macroTexts[i] ?? ""}
+                            </span>
+                            <textarea
+                              value={draft}
+                              rows={2}
+                              aria-label={`Macro ${i}`}
+                              onChange={(e) =>
+                                setMacroDrafts((prev) =>
+                                  prev.map((d, j) =>
+                                    j === i ? e.target.value : d
+                                  )
+                                )
+                              }
+                              className="mt-1.5 w-full rounded-lg border border-base-content/15 bg-base-200 px-2 py-1.5 font-mono text-xs leading-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                            />
+                            {previewError ? (
+                              <p className="mt-1 text-xs text-red-500">
+                                {previewError}
+                              </p>
+                            ) : (
+                              preview && (
+                                <p className="mt-1 font-mono text-[11px] leading-4 text-base-content/50 [overflow-wrap:anywhere]">
+                                  {preview}
+                                </p>
+                              )
+                            )}
+                          </li>
+                        );
+                      })}
                     </ol>
                   )}
                 </section>
