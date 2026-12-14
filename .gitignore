@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+.goal/
 *.local
 
 # Editor directories and files
