@@ -51,10 +51,10 @@ import {
   Layers,
   Loader2,
   MousePointerClick,
+  PanelBottomClose,
+  PanelBottomOpen,
   PanelLeftClose,
   PanelLeftOpen,
-  PanelRightClose,
-  PanelRightOpen,
 } from "lucide-react";
 
 const keymapRequest = { keymap: { getKeymap: true } };
@@ -848,18 +848,22 @@ export default function Keyboard({ onError }: KeyboardProps) {
     }
     return collapsed ? "hidden" : "hidden lg:flex";
   };
-  const gridColumns =
-    layersCollapsed && bindingCollapsed
-      ? "lg:grid-cols-[minmax(0,1fr)]"
-      : layersCollapsed
-        ? "lg:grid-cols-[minmax(0,1fr)_22rem]"
-        : bindingCollapsed
-          ? "lg:grid-cols-[16rem_minmax(0,1fr)]"
-          : "lg:grid-cols-[16rem_minmax(0,1fr)_22rem]";
+  // Desktop layout: layers panel full height on the left, keyboard on top
+  // of the remaining column, binding inspector fixed-size underneath it.
+  const gridColumns = layersCollapsed
+    ? "lg:grid-cols-[minmax(0,1fr)]"
+    : "lg:grid-cols-[16rem_minmax(0,1fr)]";
+  const gridRows = bindingCollapsed
+    ? "lg:grid-rows-[minmax(0,1fr)]"
+    : "lg:grid-rows-[minmax(0,1fr)_18rem]";
+  const centerColumn = layersCollapsed ? "lg:col-start-1" : "lg:col-start-2";
+  const layersPlacement = bindingCollapsed
+    ? "lg:col-start-1 lg:row-start-1"
+    : "lg:col-start-1 lg:row-start-1 lg:row-span-2";
 
   return (
     <div
-      className={`flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-base-300 text-base-content lg:grid ${gridColumns} lg:grid-rows-1`}
+      className={`flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-base-300 text-base-content lg:grid ${gridColumns} ${gridRows}`}
     >
       <nav
         aria-label="Editor views"
@@ -898,7 +902,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
       <aside
         id="workspace-layers"
         aria-label="Layout and layers"
-        className={`${paneVisibility("layers", layersCollapsed)} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-r`}
+        className={`${paneVisibility("layers", layersCollapsed)} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-r ${layersPlacement}`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-base-content/10 px-4 py-3">
           <div className="min-w-0">
@@ -941,7 +945,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
       <section
         id="workspace-keyboard"
         aria-label="Keyboard"
-        className={`${paneVisibility("keyboard")} relative min-h-0 min-w-0 flex-col bg-base-300`}
+        className={`${paneVisibility("keyboard")} relative min-h-0 min-w-0 flex-col bg-base-300 ${centerColumn} lg:row-start-1`}
       >
         <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-base-content/10 bg-base-200 px-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
@@ -1017,9 +1021,9 @@ export default function Keyboard({ onError }: KeyboardProps) {
               onClick={() => setBindingCollapsed((collapsed) => !collapsed)}
             >
               {bindingCollapsed ? (
-                <PanelRightOpen className="size-4" aria-hidden="true" />
+                <PanelBottomOpen className="size-4" aria-hidden="true" />
               ) : (
-                <PanelRightClose className="size-4" aria-hidden="true" />
+                <PanelBottomClose className="size-4" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -1065,7 +1069,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
       <aside
         id="workspace-binding"
         aria-label="Binding inspector"
-        className={`${paneVisibility("binding", bindingCollapsed)} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-l`}
+        className={`${paneVisibility("binding", bindingCollapsed)} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-t ${centerColumn} lg:row-start-2`}
       >
         <BindingInspector
           layerIndex={selectedLayerIndex}
