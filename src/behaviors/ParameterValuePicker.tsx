@@ -39,28 +39,28 @@ export const ParameterValuePicker = ({
   } else if (values.every((v) => v.constant !== undefined)) {
     return (
       <div className={fieldStyles}>
-        <label htmlFor={inputId} className={labelStyles}>
-          {fieldLabel}
-        </label>
-        <select
-          id={inputId}
-          value={values.some((v) => v.constant === value) ? value : ""}
-          className={controlStyles}
-          onChange={(e) =>
-            onValueChanged(
-              e.target.value === "" ? undefined : parseInt(e.target.value)
-            )
-          }
-        >
-          <option value="" disabled>
-            Choose a value…
-          </option>
-          {values.map((v) => (
-            <option key={v.constant} value={v.constant}>
-              {v.name}
-            </option>
-          ))}
-        </select>
+        <span className={labelStyles}>{fieldLabel}</span>
+        <div className="flex flex-wrap gap-1.5">
+          {values.map((v) => {
+            const selected = v.constant === value;
+            return (
+              <button
+                key={v.constant}
+                type="button"
+                aria-pressed={selected}
+                title={v.name}
+                onClick={() => onValueChanged(v.constant)}
+                className={`flex min-h-9 items-center justify-center rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                  selected
+                    ? "border-primary bg-primary font-medium text-primary-content"
+                    : "border-base-content/15 bg-base-200 hover:border-primary hover:text-primary"
+                }`}
+              >
+                {v.name}
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   } else if (values.length == 1) {
@@ -103,28 +103,29 @@ export const ParameterValuePicker = ({
     } else if (values[0].layerId) {
       return (
         <div className={fieldStyles}>
-          <label htmlFor={inputId} className={labelStyles}>
-            {fieldLabel}
-          </label>
-          <select
-            id={inputId}
-            value={layers.some((l) => l.id === value) ? value : ""}
-            className={controlStyles}
-            onChange={(e) =>
-              onValueChanged(
-                e.target.value === "" ? undefined : parseInt(e.target.value)
-              )
-            }
-          >
-            <option value="" disabled>
-              Choose a layer…
-            </option>
-            {layers.map(({ name, id }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
+          <span className={labelStyles}>{fieldLabel}</span>
+          <div className="flex flex-wrap gap-1.5">
+            {layers.map(({ name, id }, index) => {
+              const selected = id === value;
+              const label = name?.trim() ? name : `Layer ${index}`;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={selected}
+                  title={label}
+                  onClick={() => onValueChanged(id)}
+                  className={`flex min-h-9 items-center justify-center rounded-lg border px-3 py-1.5 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                    selected
+                      ? "border-primary bg-primary font-medium text-primary-content"
+                      : "border-base-content/15 bg-base-200 hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       );
     }
