@@ -213,10 +213,15 @@ export const AppHeader = ({
 
       <ThemePicker className="hidden lg:block" />
 
+      <span
+        aria-hidden="true"
+        className="hidden h-6 w-px shrink-0 bg-base-content/15 lg:block"
+      />
       <a
         href="#/keytest"
         title="Open keyboard test page"
-        className="hidden h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-base-content/70 transition hover:bg-base-200 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent lg:inline-flex"
+        aria-label="Open keytest page"
+        className="hidden h-8 shrink-0 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 text-sm font-semibold text-primary shadow-sm transition hover:bg-primary hover:text-primary-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent lg:inline-flex"
       >
         <Keyboard className="size-4" aria-hidden="true" />
         Keytest
