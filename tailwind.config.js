@@ -10,19 +10,26 @@ export default {
         sans: ["Inter", "system-ui"],
         keycap: ["Inter", "system-ui"],
       },
+      // Colors resolve through CSS variables (see src/index.css) so the
+      // [data-theme] palettes can re-skin the app. The color-mix wrapper
+      // keeps Tailwind opacity modifiers (bg-primary/15, ...) working.
       colors: {
         primary:
-          "light-dark(oklch(49.12% 0.3096 285.75), oklch(65.69% 0.196 285.75))",
+          "color-mix(in oklab, var(--color-primary) calc(<alpha-value> * 100%), transparent)",
         "primary-content":
-          "light-dark(oklch(0.89824 0.06192 285.75), oklch(0.13138 0.0392 285.75))",
+          "color-mix(in oklab, var(--color-primary-content) calc(<alpha-value> * 100%), transparent)",
         secondary:
-          "light-dark(oklch(69.71% 0.329 342.55), oklch(74.8% 0.26 342.55))",
+          "color-mix(in oklab, var(--color-secondary) calc(<alpha-value> * 100%), transparent)",
         accent:
-          "light-dark(oklch(76.76% 0.184 183.61), oklch(74.51% 0.167 183.61))",
-        "base-content": "light-dark(#1f2937, #A6ADBB)",
-        "base-100": "light-dark(oklch(100% 0 0), #1d232a)",
-        "base-200": "light-dark(#F2F2F2, #191e24)",
-        "base-300": "light-dark(#E5E6E6, #15191e)",
+          "color-mix(in oklab, var(--color-accent) calc(<alpha-value> * 100%), transparent)",
+        "base-content":
+          "color-mix(in oklab, var(--color-base-content) calc(<alpha-value> * 100%), transparent)",
+        "base-100":
+          "color-mix(in oklab, var(--color-base-100) calc(<alpha-value> * 100%), transparent)",
+        "base-200":
+          "color-mix(in oklab, var(--color-base-200) calc(<alpha-value> * 100%), transparent)",
+        "base-300":
+          "color-mix(in oklab, var(--color-base-300) calc(<alpha-value> * 100%), transparent)",
       },
     },
   },

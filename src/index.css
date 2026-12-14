@@ -12,6 +12,115 @@
 
 html {
   color-scheme: light dark;
+
+  /* Default theme (no data-theme): the original purple, following the OS. */
+  --color-primary: light-dark(
+    oklch(49.12% 0.3096 285.75),
+    oklch(65.69% 0.196 285.75)
+  );
+  --color-primary-content: light-dark(
+    oklch(0.89824 0.06192 285.75),
+    oklch(0.13138 0.0392 285.75)
+  );
+  --color-secondary: light-dark(
+    oklch(69.71% 0.329 342.55),
+    oklch(74.8% 0.26 342.55)
+  );
+  --color-accent: light-dark(
+    oklch(76.76% 0.184 183.61),
+    oklch(74.51% 0.167 183.61)
+  );
+  --color-base-content: light-dark(#1f2937, #a6adbb);
+  --color-base-100: light-dark(oklch(100% 0 0), #1d232a);
+  --color-base-200: light-dark(#f2f2f2, #191e24);
+  --color-base-300: light-dark(#e5e6e6, #15191e);
+}
+
+/* Explicit light/dark modes: the default purple palette pinned to one scheme. */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-primary: oklch(49.12% 0.3096 285.75);
+  --color-primary-content: oklch(0.89824 0.06192 285.75);
+  --color-secondary: oklch(69.71% 0.329 342.55);
+  --color-accent: oklch(76.76% 0.184 183.61);
+  --color-base-content: #1f2937;
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: #f2f2f2;
+  --color-base-300: #e5e6e6;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: oklch(65.69% 0.196 285.75);
+  --color-primary-content: oklch(0.13138 0.0392 285.75);
+  --color-secondary: oklch(74.8% 0.26 342.55);
+  --color-accent: oklch(74.51% 0.167 183.61);
+  --color-base-content: #a6adbb;
+  --color-base-100: #1d232a;
+  --color-base-200: #191e24;
+  --color-base-300: #15191e;
+}
+
+/* Named themes. Nord, Solarized Light, and Gruvbox Dark palettes match
+   rofi-hub's built-in rofi themes (crates/rofi-dmenu/src/theme.rs). */
+[data-theme="nord"] {
+  color-scheme: dark;
+  --color-primary: #88c0d0;
+  --color-primary-content: #2e3440;
+  --color-secondary: #81a1c1;
+  --color-accent: #a3be8c;
+  --color-base-content: #eceff4;
+  --color-base-100: #434c5e;
+  --color-base-200: #3b4252;
+  --color-base-300: #2e3440;
+}
+
+[data-theme="solarized"] {
+  color-scheme: light;
+  --color-primary: #00689d;
+  --color-primary-content: #fdf6e3;
+  --color-secondary: #268bd2;
+  --color-accent: #859900;
+  --color-base-content: #073642;
+  --color-base-100: #fdf6e3;
+  --color-base-200: #eee8d5;
+  --color-base-300: #e4ddc8;
+}
+
+[data-theme="gruvbox"] {
+  color-scheme: dark;
+  --color-primary: #fabd2f;
+  --color-primary-content: #1d2021;
+  --color-secondary: #83a598;
+  --color-accent: #b8bb26;
+  --color-base-content: #fbf1c7;
+  --color-base-100: #32302f;
+  --color-base-200: #282828;
+  --color-base-300: #1d2021;
+}
+
+[data-theme="dracula"] {
+  color-scheme: dark;
+  --color-primary: #bd93f9;
+  --color-primary-content: #282a36;
+  --color-secondary: #8be9fd;
+  --color-accent: #ff79c6;
+  --color-base-content: #f8f8f2;
+  --color-base-100: #44475a;
+  --color-base-200: #343746;
+  --color-base-300: #282a36;
+}
+
+[data-theme="catppuccin"] {
+  color-scheme: dark;
+  --color-primary: #cba6f7;
+  --color-primary-content: #1e1e2e;
+  --color-secondary: #89b4fa;
+  --color-accent: #94e2d5;
+  --color-base-content: #cdd6f4;
+  --color-base-100: #313244;
+  --color-base-200: #1e1e2e;
+  --color-base-300: #181825;
 }
 
 #root {
