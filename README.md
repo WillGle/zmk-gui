@@ -55,14 +55,7 @@ ZMK editor (the main surface):
 
 Checked against the ZMK docs feature table and the ZMK Studio
 capabilities list, the editor covers everything the current Studio
-protocol exposes. Features that remain devicetree/compiler work rather
-than live GUI editing (the Studio protocol has no requests for them):
-defining macros, combos, conditional layers, encoder assignments,
-mod-morph and tap-dance *definitions* (assigning instances is
-supported), input processors, and lighting *settings* (assigning
-&rgb_ug/&bl toggle behaviors is supported). Firmware-level features
-(wireless split, multi-device BLE, low-power modes, battery, displays)
-are handled by the firmware/OS, not the editor.
+protocol exposes.
 
 QMK/VIA/Vial support was prototyped and is parked (see git history
 before the removal commit); this repo focuses on ZMK only.
