@@ -28,11 +28,12 @@ interface ProbeEntry {
   decoded: string;
 }
 
+// IDs from QMK's via_keyboard_value_id (quantum/via.h).
 const KEYBOARD_VALUE_IDS: ReadonlyArray<{ id: number; label: string }> = [
-  { id: 1, label: "Keyboard value 0x01" },
-  { id: 2, label: "Keyboard value 0x02" },
-  { id: 3, label: "Keyboard value 0x03" },
-  { id: 4, label: "Keyboard value 0x04" },
+  { id: 1, label: "Uptime" },
+  { id: 2, label: "Layout options" },
+  { id: 3, label: "Switch matrix state" },
+  { id: 4, label: "Firmware version" },
 ];
 
 export const QmkProbePage = () => {
@@ -192,7 +193,10 @@ export const QmkProbePage = () => {
                 onClick={() =>
                   void run("Protocol version", buildGetProtocolVersion, (d) => {
                     const v = parseProtocolVersion(d);
-                    return `VIA protocol ${v.major}.${v.minor}`;
+                    const value = (v.major << 8) | v.minor;
+                    return `VIA protocol 0x${value
+                      .toString(16)
+                      .padStart(4, "0")} (${value})`;
                   })
                 }
                 className={actionButtonStyles}
@@ -206,9 +210,17 @@ export const QmkProbePage = () => {
                   disabled={!device || busy}
                   onClick={() =>
                     void run(label, () => buildGetKeyboardValue(id), (d) =>
-                      id <= 2
-                        ? `0x${(((d[1] ?? 0) << 8) | (d[2] ?? 0)).toString(16).padStart(4, "0")}`
-                        : toHex(d.slice(1, 5))
+                      id === 3
+                        ? toHex(d.slice(2))
+                        : `0x${(
+                            (((d[2] ?? 0) << 24) |
+                              ((d[3] ?? 0) << 16) |
+                              ((d[4] ?? 0) << 8) |
+                              (d[5] ?? 0)) >>>
+                              0
+                          )
+                            .toString(16)
+                            .padStart(8, "0")}`
                     )
                   }
                   className={actionButtonStyles}

@@ -12,7 +12,9 @@ export const VIA_USAGE_PAGE = 0xff60;
 const CMD_GET_PROTOCOL_VERSION = 0x01;
 const CMD_GET_KEYBOARD_VALUE = 0x02;
 const CMD_GET_KEYCODE = 0x04;
-const CMD_GET_LAYER_COUNT = 0x06;
+// NOTE: 0x11 is dynamic_keymap_get_layer_count in QMK's via.h. The
+// Phase 0 probe mistakenly used 0x06, which is dynamic_keymap_reset.
+const CMD_GET_LAYER_COUNT = 0x11;
 
 export const buildReport = (bytes: readonly number[]): Uint8Array => {
   const report = new Uint8Array(VIA_REPORT_SIZE);
