@@ -24,9 +24,10 @@ const shortenHeader = (header: string | undefined) => {
   }
   // Empty string is a valid header for behaviors where we don't want to see a header, which is falsy
   // So we use an undefined check here
-  if(typeof shortNames[header]?.short !== "undefined"){
-    return shortNames[header].short;
-  } else if(header.length > MAX_HEADER_LENGTH){
+  const shortName = shortNames[header]?.short;
+  if (typeof shortName !== "undefined") {
+    return shortName;
+  } else if (header.length > MAX_HEADER_LENGTH) {
     const words = header.split(/[\s,-]+/);
     const lettersPerWord = Math.trunc(MAX_HEADER_LENGTH / words.length);
     return words.map((word) => (word.substring(0,lettersPerWord))).join("");
@@ -47,6 +48,12 @@ export const Key = ({
 }: PropsWithChildren<KeyProps>) => {
   const pixelWidth = width * oneU - 2;
   const pixelHeight = height * oneU - 2;
+  const headerLabel = shortenHeader(header);
+  // Shrink long behavior names to fit instead of truncating them with an ellipsis.
+  const headerFontSize = Math.min(
+    9,
+    Math.max(6, ((pixelWidth - 6) / Math.max(headerLabel.length, 1)) * 1.8),
+  );
 
   return (
     <button
@@ -61,8 +68,13 @@ export const Key = ({
       }}
       onClick={onClick}
     >
-      {shortenHeader(header) && (
-        <div className="w-full shrink-0 truncate text-[9px] leading-[10px] opacity-80 text-center">{shortenHeader(header)}</div>
+      {headerLabel && (
+        <div
+          className="w-full shrink-0 overflow-hidden whitespace-nowrap text-center font-medium leading-[10px] opacity-90"
+          style={{ fontSize: `${headerFontSize}px` }}
+        >
+          {headerLabel}
+        </div>
       )}
       <div className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden text-center">
         {children}
