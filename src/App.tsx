@@ -17,7 +17,6 @@ import { publish, useSub } from "./usePubSub";
 import { LockState } from "@zmkfirmware/zmk-studio-ts-client/core";
 import { LockStateContext } from "./rpc/LockStateContext";
 import { LockScreen } from "./LockScreen";
-import { AppFooter } from "./AppFooter";
 import { AboutModal } from "./AboutModal";
 import { LicenseNoticeModal } from "./misc/LicenseNoticeModal";
 import { ErrorToast } from "./misc/Toast";
@@ -273,7 +272,7 @@ function App() {
               onShowLicenseNotice={showLicenseModal}
             />
           ) : (
-            <div className="grid h-full min-h-0 w-full max-w-[100vw] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden bg-base-100 text-base-content">
+            <div className="grid h-full min-h-0 w-full max-w-[100vw] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-base-100 text-base-content">
               <AppHeader
                 connectedDeviceLabel={connectedDeviceName || "Connected device"}
                 canUndo={canUndo && !pending}
@@ -285,6 +284,8 @@ function App() {
                 onDiscard={discard}
                 onDisconnect={disconnect}
                 onResetSettings={resetSettings}
+                onShowAbout={showAboutModal}
+                onShowLicenseNotice={showLicenseModal}
               />
               <fieldset
                 disabled={pending > 0}
@@ -292,10 +293,6 @@ function App() {
               >
                 <Keyboard onError={handleKeyboardError} />
               </fieldset>
-              <AppFooter
-                onShowAbout={showAboutModal}
-                onShowLicenseNotice={showLicenseModal}
-              />
             </div>
           )}
 

@@ -38,6 +38,8 @@ export interface AppHeaderProps {
   onRedo?: () => Promise<void>;
   onResetSettings?: () => void | Promise<void>;
   onDisconnect?: () => void | Promise<void>;
+  onShowAbout?: () => void;
+  onShowLicenseNotice?: () => void;
   canUndo?: boolean;
   canRedo?: boolean;
 }
@@ -67,6 +69,8 @@ export const AppHeader = ({
   onDiscard,
   onDisconnect,
   onResetSettings,
+  onShowAbout,
+  onShowLicenseNotice,
 }: AppHeaderProps) => {
   const [saveStatus, setSaveStatus] = useState<
     "idle" | "saving" | "saved" | "error"
@@ -237,6 +241,18 @@ export const AppHeader = ({
               onAction={() => setShowSettingsReset(true)}
             >
               Restore Stock Settings
+            </MenuItem>
+            <MenuItem
+              className="cursor-pointer rounded-lg px-3 py-2 outline-none rac-focus:bg-base-200"
+              onAction={() => onShowAbout?.()}
+            >
+              About ZMK Studio
+            </MenuItem>
+            <MenuItem
+              className="cursor-pointer rounded-lg px-3 py-2 outline-none rac-focus:bg-base-200"
+              onAction={() => onShowLicenseNotice?.()}
+            >
+              License NOTICE
             </MenuItem>
           </Menu>
         </Popover>
