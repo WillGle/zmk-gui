@@ -25,7 +25,6 @@ interface PhysicalLayoutProps {
   positions: Array<KeyPosition>;
   selectedPosition?: number;
   oneU?: number;
-  hoverZoom?: boolean;
   zoom?: LayoutZoom;
   onPositionClicked?: (position: number) => void;
 }

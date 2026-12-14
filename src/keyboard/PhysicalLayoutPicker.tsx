@@ -74,7 +74,6 @@ export const PhysicalLayoutPicker = ({
               <div className="pointer-events-none flex justify-center rounded-md bg-base-200/70 p-2">
                 <PhysicalLayout
                   oneU={12}
-                  hoverZoom={false}
                   positions={l.keys.map(
                     ({ x, y, width, height, r, rx, ry }, i) => ({
                       id: `${l.name}-${i}`,
