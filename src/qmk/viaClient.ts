@@ -43,6 +43,172 @@ export const parseLayerCount = (data: Uint8Array) => data[1] ?? 0;
 export const parseKeycode = (data: Uint8Array) =>
   ((data[4] ?? 0) << 8) | (data[5] ?? 0);
 
+const CMD_SET_KEYCODE = 0x05;
+const CMD_MACRO_GET_COUNT = 0x0c;
+const CMD_MACRO_GET_BUFFER_SIZE = 0x0d;
+const CMD_MACRO_GET_BUFFER = 0x0e;
+const CMD_KEYMAP_GET_BUFFER = 0x12;
+
+export const BUFFER_CHUNK_SIZE = 28;
+
+export const buildSetKeycode = (
+  layer: number,
+  row: number,
+  col: number,
+  keycode: number
+) =>
+  buildReport([
+    CMD_SET_KEYCODE,
+    layer,
+    row,
+    col,
+    (keycode >> 8) & 0xff,
+    keycode & 0xff,
+  ]);
+
+export const buildGetBuffer = (offset: number, size: number) =>
+  buildReport([
+    CMD_KEYMAP_GET_BUFFER,
+    (offset >> 8) & 0xff,
+    offset & 0xff,
+    size,
+  ]);
+
+export const parseBufferPayload = (data: Uint8Array, size: number) =>
+  data.slice(4, 4 + size);
+
+export const buildMacroGetCount = () => buildReport([CMD_MACRO_GET_COUNT]);
+
+export const parseMacroCount = (data: Uint8Array) => data[1] ?? 0;
+
+export const buildMacroGetBufferSize = () =>
+  buildReport([CMD_MACRO_GET_BUFFER_SIZE]);
+
+export const parseMacroBufferSize = (data: Uint8Array) =>
+  ((data[1] ?? 0) << 8) | (data[2] ?? 0);
+
+export const buildMacroGetBuffer = (offset: number, size: number) =>
+  buildReport([
+    CMD_MACRO_GET_BUFFER,
+    (offset >> 8) & 0xff,
+    offset & 0xff,
+    size,
+  ]);
+
+// --- Vial extensions ---------------------------------------------------
+// All Vial commands are prefixed with 0xFE; the second byte selects the
+// Vial sub-command. Detection: [0xFE, 0x00] returns the Vial protocol
+// version (u32 LE) and keyboard id (u64 LE) at the start of the report.
+
+const VIAL_PREFIX = 0xfe;
+const VIAL_GET_KEYBOARD_ID = 0x00;
+const VIAL_DYNAMIC_ENTRY_OP = 0x0d;
+
+export const DYNAMIC_OP = {
+  getNumberOfEntries: 0x00,
+  tapDanceGet: 0x01,
+  tapDanceSet: 0x02,
+  comboGet: 0x03,
+  comboSet: 0x04,
+  keyOverrideGet: 0x05,
+  keyOverrideSet: 0x06,
+  altRepeatGet: 0x07,
+  altRepeatSet: 0x08,
+} as const;
+
+export const buildVialGetKeyboardId = () =>
+  buildReport([VIAL_PREFIX, VIAL_GET_KEYBOARD_ID]);
+
+export interface VialKeyboardId {
+  vialProtocol: number;
+  keyboardIdHex: string;
+}
+
+export const parseVialKeyboardId = (data: Uint8Array): VialKeyboardId => {
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const vialProtocol = data.length >= 4 ? view.getUint32(0, true) : 0;
+  const keyboardId =
+    data.length >= 12 ? view.getBigUint64(4, true) : 0n;
+  return {
+    vialProtocol,
+    keyboardIdHex: `0x${keyboardId.toString(16).padStart(16, "0")}`,
+  };
+};
+
+export const buildDynamicGetCounts = () =>
+  buildReport([VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, DYNAMIC_OP.getNumberOfEntries]);
+
+export interface DynamicCounts {
+  tapDance: number;
+  combo: number;
+  keyOverride: number;
+  altRepeat: number;
+  featuresByte: number;
+}
+
+export const parseDynamicCounts = (data: Uint8Array): DynamicCounts => ({
+  tapDance: data[0] ?? 0,
+  combo: data[1] ?? 0,
+  keyOverride: data[2] ?? 0,
+  altRepeat: data[3] ?? 0,
+  featuresByte: data[data.length - 1] ?? 0,
+});
+
+export const buildDynamicGet = (op: number, index: number) =>
+  buildReport([VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, op, index]);
+
+export const buildDynamicSet = (
+  op: number,
+  index: number,
+  payload: readonly number[]
+) => buildReport([VIAL_PREFIX, VIAL_DYNAMIC_ENTRY_OP, op, index, ...payload]);
+
+const u16le = (data: Uint8Array, offset: number) =>
+  (data[offset] ?? 0) | ((data[offset + 1] ?? 0) << 8);
+
+const packU16le = (values: readonly number[]): number[] =>
+  values.flatMap((v) => [v & 0xff, (v >> 8) & 0xff]);
+
+/** Five little-endian u16 fields (tap dance and combo entries). */
+export const parseFiveU16Entry = (data: Uint8Array): number[] =>
+  [1, 3, 5, 7, 9].map((offset) => u16le(data, offset));
+
+export const packFiveU16Entry = (values: readonly number[]): number[] =>
+  packU16le(values.slice(0, 5));
+
+/** Key override: trigger, replacement, layers (u16 LE), then 4 option bytes. */
+export const parseKeyOverrideEntry = (data: Uint8Array): number[] => [
+  u16le(data, 1),
+  u16le(data, 3),
+  u16le(data, 5),
+  data[7] ?? 0,
+  data[8] ?? 0,
+  data[9] ?? 0,
+  data[10] ?? 0,
+];
+
+export const packKeyOverrideEntry = (values: readonly number[]): number[] => [
+  ...packU16le(values.slice(0, 3)),
+  values[3] ?? 0,
+  values[4] ?? 0,
+  values[5] ?? 0,
+  values[6] ?? 0,
+];
+
+/** Alt-repeat: keycode, alt keycode (u16 LE), allowed mods + options bytes. */
+export const parseAltRepeatEntry = (data: Uint8Array): number[] => [
+  u16le(data, 1),
+  u16le(data, 3),
+  data[5] ?? 0,
+  data[6] ?? 0,
+];
+
+export const packAltRepeatEntry = (values: readonly number[]): number[] => [
+  ...packU16le(values.slice(0, 2)),
+  values[2] ?? 0,
+  values[3] ?? 0,
+];
+
 export const toHex = (bytes: Iterable<number>) =>
   [...bytes].map((b) => b.toString(16).padStart(2, "0")).join(" ");
 
@@ -137,5 +303,66 @@ export class ViaClient {
     });
     await this.device.sendReport(0, command);
     return response;
+  }
+
+  /** Returns Vial identification, or null for a VIA-only device. */
+  async getVialInfo(): Promise<VialKeyboardId | null> {
+    try {
+      const data = await this.request(buildVialGetKeyboardId(), 900);
+      const info = parseVialKeyboardId(data);
+      return info.vialProtocol > 0 ? info : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async getDynamicCounts(): Promise<DynamicCounts> {
+    const data = await this.request(buildDynamicGetCounts());
+    return parseDynamicCounts(data);
+  }
+
+  async getDynamicEntry(op: number, index: number): Promise<Uint8Array> {
+    const data = await this.request(buildDynamicGet(op, index));
+    if ((data[0] ?? -1) !== 0) {
+      throw new Error(
+        `Device reported an error reading dynamic entry ${index}.`
+      );
+    }
+    return data;
+  }
+
+  async setDynamicEntry(
+    op: number,
+    index: number,
+    payload: readonly number[]
+  ): Promise<void> {
+    await this.request(buildDynamicSet(op, index, payload));
+  }
+
+  async readBuffer(
+    totalSize: number,
+    buildChunk: (offset: number, size: number) => Uint8Array
+  ): Promise<Uint8Array> {
+    const chunks: Uint8Array[] = [];
+    for (let offset = 0; offset < totalSize; offset += BUFFER_CHUNK_SIZE) {
+      const size = Math.min(BUFFER_CHUNK_SIZE, totalSize - offset);
+      const data = await this.request(buildChunk(offset, size));
+      chunks.push(parseBufferPayload(data, size));
+    }
+    const out = new Uint8Array(totalSize);
+    let position = 0;
+    for (const chunk of chunks) {
+      out.set(chunk, position);
+      position += chunk.length;
+    }
+    return out;
+  }
+
+  async getKeymapBuffer(layers: number, rows: number, cols: number) {
+    return this.readBuffer(layers * rows * cols * 2, buildGetBuffer);
+  }
+
+  async getMacroBuffer(size: number) {
+    return this.readBuffer(size, buildMacroGetBuffer);
   }
 }
