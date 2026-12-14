@@ -53,6 +53,7 @@ Former file: `docs/SRS/srs.log`. One line per record.
 2026-11-06 | UI-04 | Repaired and verified locally with browser fixtures; device/deployment separate | history.md#ui-04--repair-and-evidence
 2026-11-06 | SPRINT-001 / S01-VERIFY | All five tasks complete locally; 1110 main assertions, 65 extra checks and six ring cases; lint/build/Storybook passed; review correction verified | history.md#sprint-001--execution-and-combined-verification-note-02
 2026-12-15 | DOCS-002 | Docs flattened, history moved to docs/history.md, current pages rewritten in plain English; link/anchor check, lint and build passed; documentation verified only | history.md#docs-002--execution-note-01-2026-12-15
+2026-12-15 | CLEAN-001 | File audit: no dead tracked files; deleted stale setup logs and dist/ output; lint/build/link checks passed | history.md#clean-001--note-01
 ```
 
 ## Sprint 001 book
@@ -1073,3 +1074,39 @@ Former file: `docs/backlog/notes/2026-12-15-DOCS-002-01.md`.
   No browser, device or deployment verification for this task.
 - Follow-up: None. New work starts with a new note section in
   `docs/history.md`.
+
+## CLEAN-001 — note 01
+
+- Date / status: 2026-12-15 / Done — source and build checks
+- Intent and authorization: User asked to inspect the repo and clean
+  dead or stale files. Delete only files proven unused; list stale
+  items that must stay, with the reason.
+- Requirement / backlog: New item `CLEAN-001` in [backlog](backlog.md).
+  Acceptance: every tracked file is reachable from an entry point or
+  used by tooling, or is deleted with no dangling references; current
+  (non-history) stale content is fixed or listed; lint, build, link
+  check and `git diff --check` pass after cleanup.
+- Files changed / inherited dirty state: DOCS-002 changes are still
+  uncommitted in the working tree (old docs deleted, flat docs not yet
+  tracked). That work is preserved, not redone.
+- Decision and reason: Import-graph audit from `index.html`, Storybook
+  stories, and tool configs reached every tracked `src/` file. No
+  tracked file is dead, so no tracked file was deleted. Deleted only
+  ignored leftovers: `setup-build.log` and `setup-install.log`
+  (2026-10-28; the build log names the removed `generate-data` script)
+  and the regenerable `dist/` build output. Kept on purpose:
+  `src/vite-env.d.ts` (TypeScript loads it by glob, not import),
+  `package.json` name/version `zmk-studio` 0.3.1 (upstream identity;
+  renaming needs a lockfile sync and a version decision), and generic
+  `.gitignore` template lines (harmless for any editor).
+- Checks: file-reachability audit (all `src/` files reachable; both
+  `public/` assets referenced; all `package.json` dependencies named
+  in live code or config; no duplicate file contents, symlinks, or
+  empty directories); `npm run lint` passed; `npm run build` passed
+  (existing chunk-size warning only); Markdown link/anchor check
+  passed (142 relative links); `git diff --check` on the final tree.
+- Limits: source and build checks only. No browser, device, or
+  deployment verification. Unused exports inside live files were out
+  of scope (file cleanup only).
+- Follow-up: None. Rename the package in `package.json` only as its
+  own task with a lockfile update.

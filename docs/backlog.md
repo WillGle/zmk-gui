@@ -20,6 +20,7 @@ deployed site were not signed off. Task detail and evidence are in
 | S01-VERIFY | Normal | Check all Sprint 001 tasks together. Needs UI-01 to UI-04 first | UI-REQ-01–04 | Done — browser fixtures | [History](history.md#sprint-001--execution-and-combined-verification-note-02) |
 | DOCS-001 | Normal | Add the documentation protocol and move the UI audit in | Docs only | Done — docs checked | [History](history.md#docs-001--documentation-setup) |
 | DOCS-002 | Normal | Flatten docs, move history to one archive, rewrite in plain English | Docs only | Done — docs checked | [History](history.md#docs-002--execution-note-01-2026-12-15) |
+| CLEAN-001 | Normal | Audit repo files; delete dead files; fix or list stale content | Repo hygiene | Done — source and build checks | [History](history.md#clean-001--note-01) |
 
 Notes:
 
