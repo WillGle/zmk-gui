@@ -12,6 +12,7 @@ import { call_rpc } from "../rpc/logging";
 import {
   PhysicalLayout,
   Keymap,
+  Layer,
   SetLayerBindingResponse,
   SetLayerPropsResponse,
   BehaviorBinding,
@@ -19,6 +20,19 @@ import {
 import type { GetBehaviorDetailsResponse } from "@zmkfirmware/zmk-studio-ts-client/behaviors";
 
 import { LayerPicker } from "./LayerPicker";
+import { KeymapFileSection } from "./KeymapFileSection";
+import type { KeymapFileStatus } from "./KeymapFileSection";
+import {
+  buildKeymapFile,
+  fitLayerName,
+  MAX_KEYMAP_FILE_SIZE,
+  parseKeymapFile,
+  planKeymapImport,
+  resolvePlannedBinding,
+  suggestedKeymapFileName,
+} from "./keymapFile";
+import type { KeymapImportPlan } from "./keymapFile";
+import { ConfirmDialog } from "../misc/ConfirmDialog";
 import { PhysicalLayoutPicker } from "./PhysicalLayoutPicker";
 import { Keymap as KeymapComp } from "./Keymap";
 import { BindingInspector } from "./BindingInspector";
@@ -222,6 +236,17 @@ export default function Keyboard({ onError }: KeyboardProps) {
   const [selectedKeyPosition, setSelectedKeyPosition] = useState<
     number | undefined
   >(undefined);
+  const [fileStatus, setFileStatus] = useState<KeymapFileStatus>({
+    tone: "neutral",
+    text: "",
+  });
+  const [fileAction, setFileAction] = useState<
+    "idle" | "reading" | "importing"
+  >("idle");
+  const [pendingImport, setPendingImport] = useState<{
+    plan: KeymapImportPlan;
+    fileName: string;
+  } | null>(null);
   const behaviors = useBehaviors(onError);
 
   const conn = useContext(ConnectionContext);
@@ -254,6 +279,9 @@ export default function Keyboard({ onError }: KeyboardProps) {
     setSelectedLayerIndex(0);
     setSelectedKeyPosition(undefined);
     setActiveTab("keyboard");
+    setPendingImport(null);
+    setFileAction("idle");
+    setFileStatus({ tone: "neutral", text: "" });
     setPickerVersion((version) => version + 1);
     return () => {
       activeSession.active = false;
@@ -280,8 +308,11 @@ export default function Keyboard({ onError }: KeyboardProps) {
     }
   };
 
-  const runAction = (action: () => Promise<() => Promise<void>>) => {
-    void undoRedo?.(async () => {
+  const runActionAsync = async (
+    action: () => Promise<() => Promise<void>>
+  ) => {
+    if (!undoRedo) throw new Error("Undo and redo are unavailable.");
+    await undoRedo(async () => {
       try {
         const undo = await action();
         return async () => {
@@ -302,7 +333,11 @@ export default function Keyboard({ onError }: KeyboardProps) {
         }
         throw error;
       }
-    }).catch((error) => {
+    });
+  };
+
+  const runAction = (action: () => Promise<() => Promise<void>>) => {
+    void runActionAsync(action).catch((error) => {
       if (isCurrentSession()) onError(error);
     });
   };
@@ -544,6 +579,267 @@ export default function Keyboard({ onError }: KeyboardProps) {
     );
   }
 
+  const fetchKeymap = async () => {
+    const response = await request({ keymap: { getKeymap: true } });
+    const next = response.keymap?.getKeymap;
+    if (!next) throw new Error("Failed to read the keymap from the keyboard.");
+    return next;
+  };
+
+  const sameBinding = (a: BehaviorBinding, b: BehaviorBinding) =>
+    a.behaviorId === b.behaviorId &&
+    a.param1 === b.param1 &&
+    a.param2 === b.param2;
+
+  const writeLayer = async (
+    layerId: number,
+    name: string,
+    bindings: BehaviorBinding[],
+    knownLayer?: Layer
+  ) => {
+    if (!knownLayer || knownLayer.name !== name) {
+      const response = await request({
+        keymap: { setLayerProps: { layerId, name } },
+      });
+      if (
+        response.keymap?.setLayerProps !==
+        SetLayerPropsResponse.SET_LAYER_PROPS_RESP_OK
+      ) {
+        throw new Error("Failed to update a layer name.");
+      }
+    }
+
+    for (let keyPosition = 0; keyPosition < bindings.length; keyPosition++) {
+      const binding = bindings[keyPosition];
+      const previous = knownLayer?.bindings[keyPosition];
+      if (previous && sameBinding(previous, binding)) continue;
+      const response = await request({
+        keymap: { setLayerBinding: { layerId, keyPosition, binding } },
+      });
+      if (
+        response.keymap?.setLayerBinding !==
+        SetLayerBindingResponse.SET_LAYER_BINDING_RESP_OK
+      ) {
+        throw new Error("Failed to update a key binding.");
+      }
+    }
+  };
+
+  const restoreKeymap = async (snapshot: Keymap) => {
+    try {
+      const current = await fetchKeymap();
+      const targetCount = snapshot.layers.length;
+
+      for (
+        let index = current.layers.length - 1;
+        index >= targetCount;
+        index--
+      ) {
+        const response = await request({
+          keymap: { removeLayer: { layerIndex: index } },
+        });
+        if (!response.keymap?.removeLayer?.ok) {
+          throw new Error("Failed to remove a layer.");
+        }
+      }
+
+      const knownLayers: Array<Layer | undefined> = current.layers.slice(
+        0,
+        targetCount
+      );
+      const layerIds = knownLayers.map((layer) => layer!.id);
+
+      for (
+        let index = current.layers.length;
+        index < targetCount;
+        index++
+      ) {
+        const snapshotLayer = snapshot.layers[index];
+        const response = await request({
+          keymap: {
+            restoreLayer: {
+              layerId: snapshotLayer.id,
+              atIndex: index,
+            },
+          },
+        });
+        const restored = response.keymap?.restoreLayer?.ok;
+        if (!restored) {
+          throw new Error("Failed to restore a layer.");
+        }
+        if (restored.id !== snapshotLayer.id) {
+          throw new Error(
+            "The keyboard restored a layer with an unexpected id."
+          );
+        }
+        knownLayers[index] = restored;
+        layerIds[index] = restored.id;
+      }
+
+      for (let index = 0; index < targetCount; index++) {
+        const layer = snapshot.layers[index];
+        await writeLayer(
+          layerIds[index],
+          fitLayerName(layer.name, snapshot.maxLayerNameLength),
+          layer.bindings,
+          knownLayers[index]
+        );
+      }
+    } finally {
+      try {
+        const next = await fetchKeymap();
+        setKeymap(next);
+        setPickerVersion((version) => version + 1);
+      } catch {
+        // request() already reports fetch failures for the active session.
+      }
+    }
+  };
+
+  const applyImportPlan = async (plan: KeymapImportPlan) => {
+    const before = keymapRef.current;
+    if (!before) throw new Error("Keymap is not available.");
+
+    try {
+      const targetCount = plan.layers.length;
+
+      for (
+        let index = before.layers.length - 1;
+        index >= targetCount;
+        index--
+      ) {
+        const response = await request({
+          keymap: { removeLayer: { layerIndex: index } },
+        });
+        if (!response.keymap?.removeLayer?.ok) {
+          throw new Error("Failed to remove a layer while loading the keymap.");
+        }
+      }
+
+      const layerIds = before.layers
+        .slice(0, targetCount)
+        .map((layer) => layer.id);
+      for (let index = before.layers.length; index < targetCount; index++) {
+        const response = await request({ keymap: { addLayer: {} } });
+        const added = response.keymap?.addLayer?.ok;
+        if (!added?.layer) {
+          throw new Error("Failed to add a layer while loading the keymap.");
+        }
+        if (added.index !== layerIds.length) {
+          throw new Error(
+            "The keyboard added a layer in an unexpected position."
+          );
+        }
+        layerIds.push(added.layer.id);
+      }
+
+      for (let index = 0; index < targetCount; index++) {
+        const plannedLayer = plan.layers[index];
+        const bindings = plannedLayer.bindings.map((binding) =>
+          resolvePlannedBinding(binding, layerIds)
+        );
+        await writeLayer(
+          layerIds[index],
+          plannedLayer.name,
+          bindings,
+          before.layers[index]
+        );
+      }
+
+      const next = await fetchKeymap();
+      setKeymap(next);
+      setSelectedKeyPosition(undefined);
+      setPickerVersion((version) => version + 1);
+    } catch (error) {
+      try {
+        await restoreKeymap(before);
+      } catch (rollbackError) {
+        if (isCurrentSession()) onError(rollbackError);
+      }
+      throw error;
+    }
+
+    return () => restoreKeymap(before);
+  };
+
+  const exportKeymap = () => {
+    const currentKeymap = keymapRef.current;
+    if (!currentKeymap) return;
+
+    try {
+      const file = buildKeymapFile({
+        layout: selectedLayout,
+        keymap: currentKeymap,
+        behaviors,
+      });
+      const fileName = suggestedKeymapFileName(selectedLayout.name);
+      const blob = new Blob([JSON.stringify(file, null, 2) + "\n"], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setFileStatus({ tone: "success", text: "Saved keymap file." });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setFileStatus({ tone: "error", text: message });
+      onError(error);
+    }
+  };
+
+  const importFile = async (file: File) => {
+    setFileAction("reading");
+    setFileStatus({ tone: "neutral", text: `Reading ${file.name}…` });
+    try {
+      if (file.size > MAX_KEYMAP_FILE_SIZE) {
+        throw new Error("That file is too large to be a keymap backup.");
+      }
+      const currentKeymap = keymapRef.current;
+      if (!currentKeymap) throw new Error("Keymap is not available.");
+      const text = await file.text();
+      const parsed = parseKeymapFile(text);
+      const plan = planKeymapImport({
+        file: parsed,
+        layout: selectedLayout,
+        keymap: currentKeymap,
+        behaviors,
+      });
+      setPendingImport({ plan, fileName: file.name });
+      setFileStatus({
+        tone: "neutral",
+        text: "Confirm import in dialog.",
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setFileStatus({ tone: "error", text: message });
+      onError(error);
+    } finally {
+      setFileAction("idle");
+    }
+  };
+
+  const loadPendingKeymap = async (plan: KeymapImportPlan) => {
+    setFileAction("importing");
+    setFileStatus({ tone: "neutral", text: "Loading keymap…" });
+    try {
+      await runActionAsync(() => applyImportPlan(plan));
+      setFileStatus({
+        tone: "success",
+        text: "Loaded — press Save to keep.",
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setFileStatus({ tone: "error", text: `Load failed: ${message}` });
+    } finally {
+      setFileAction("idle");
+    }
+  };
+
   const currentLayer = keymap.layers[selectedLayerIndex];
   const layerName = currentLayer?.name || "Unnamed layer";
   const paneVisibility = (tab: WorkspaceTab, collapsed = false) => {
@@ -630,6 +926,14 @@ export default function Keyboard({ onError }: KeyboardProps) {
             onAddClicked={addLayer}
             onRemoveClicked={removeLayer}
             onLayerNameChanged={changeLayerName}
+          />
+          <KeymapFileSection
+            disabled={fileAction !== "idle"}
+            status={fileStatus}
+            onExport={exportKeymap}
+            onImportFile={(file) => {
+              void importFile(file);
+            }}
           />
         </div>
       </aside>
@@ -775,6 +1079,59 @@ export default function Keyboard({ onError }: KeyboardProps) {
           onClearSelection={() => setSelectedKeyPosition(undefined)}
         />
       </aside>
+
+      <ConfirmDialog
+        open={pendingImport !== null}
+        title="Load keymap from file?"
+        description={
+          pendingImport ? (
+            <div className="space-y-2">
+              <p>
+                <span className="font-medium break-all">
+                  {pendingImport.fileName}
+                </span>{" "}
+                will replace the current keymap with{" "}
+                {pendingImport.plan.layers.length} layer
+                {pendingImport.plan.layers.length === 1 ? "" : "s"} for{" "}
+                {pendingImport.plan.layoutName}.
+              </p>
+              {(pendingImport.plan.layersToAdd > 0 ||
+                pendingImport.plan.layersToRemove > 0) && (
+                <p>
+                  {pendingImport.plan.layersToAdd > 0 &&
+                    `${pendingImport.plan.layersToAdd} layer${
+                      pendingImport.plan.layersToAdd === 1 ? "" : "s"
+                    } will be added.`}
+                  {pendingImport.plan.layersToAdd > 0 &&
+                    pendingImport.plan.layersToRemove > 0 &&
+                    " "}
+                  {pendingImport.plan.layersToRemove > 0 &&
+                    `${pendingImport.plan.layersToRemove} layer${
+                      pendingImport.plan.layersToRemove === 1 ? "" : "s"
+                    } at the end will be removed.`}
+                </p>
+              )}
+              <p>
+                Loaded bindings apply to the keyboard immediately but stay
+                unsaved. Press Save to keep them. You can Undo this import.
+              </p>
+            </div>
+          ) : null
+        }
+        confirmLabel="Load keymap"
+        tone="primary"
+        busy={fileAction === "importing"}
+        onConfirm={() => {
+          if (!pendingImport) return;
+          const { plan } = pendingImport;
+          setPendingImport(null);
+          return loadPendingKeymap(plan);
+        }}
+        onCancel={() => {
+          setPendingImport(null);
+          setFileStatus({ tone: "neutral", text: "Load cancelled." });
+        }}
+      />
     </div>
   );
 }
