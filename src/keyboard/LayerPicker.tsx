@@ -194,7 +194,7 @@ export const LayerPicker = ({
   const selectedLayer = layer_items[selectedLayerIndex];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
+    <div className="flex min-h-40 flex-1 flex-col gap-2">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-base-content/55">

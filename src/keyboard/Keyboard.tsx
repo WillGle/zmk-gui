@@ -37,6 +37,10 @@ import {
   Layers,
   Loader2,
   MousePointerClick,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
 } from "lucide-react";
 
 const keymapRequest = { keymap: { getKeymap: true } };
@@ -192,6 +196,8 @@ function useLayouts(onError: (error: unknown) => void): [
 export default function Keyboard({ onError }: KeyboardProps) {
   const [pickerVersion, setPickerVersion] = useState(0);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("keyboard");
+  const [layersCollapsed, setLayersCollapsed] = useState(false);
+  const [bindingCollapsed, setBindingCollapsed] = useState(false);
   const [
     layouts,
     ,
@@ -540,11 +546,25 @@ export default function Keyboard({ onError }: KeyboardProps) {
 
   const currentLayer = keymap.layers[selectedLayerIndex];
   const layerName = currentLayer?.name || "Unnamed layer";
-  const paneVisibility = (tab: WorkspaceTab) =>
-    activeTab === tab ? "flex flex-1" : "hidden lg:flex";
+  const paneVisibility = (tab: WorkspaceTab, collapsed = false) => {
+    if (activeTab === tab) {
+      return collapsed ? "flex flex-1 lg:hidden" : "flex flex-1";
+    }
+    return collapsed ? "hidden" : "hidden lg:flex";
+  };
+  const gridColumns =
+    layersCollapsed && bindingCollapsed
+      ? "lg:grid-cols-[minmax(0,1fr)]"
+      : layersCollapsed
+        ? "lg:grid-cols-[minmax(0,1fr)_22rem]"
+        : bindingCollapsed
+          ? "lg:grid-cols-[16rem_minmax(0,1fr)]"
+          : "lg:grid-cols-[16rem_minmax(0,1fr)_22rem]";
 
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-base-300 text-base-content lg:grid lg:grid-cols-[16rem_minmax(0,1fr)_22rem] lg:grid-rows-1">
+    <div
+      className={`flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden bg-base-300 text-base-content lg:grid ${gridColumns} lg:grid-rows-1`}
+    >
       <nav
         aria-label="Editor views"
         className="flex shrink-0 gap-1 border-b border-base-content/10 bg-base-100 p-1.5 lg:hidden"
@@ -582,7 +602,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
       <aside
         id="workspace-layers"
         aria-label="Layout and layers"
-        className={`${paneVisibility("layers")} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-r`}
+        className={`${paneVisibility("layers", layersCollapsed)} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-r`}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-base-content/10 px-4 py-3">
           <div className="min-w-0">
@@ -592,7 +612,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
             </p>
           </div>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 p-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
           <div className="shrink-0">
             <PhysicalLayoutPicker
               layouts={layouts}
@@ -620,35 +640,85 @@ export default function Keyboard({ onError }: KeyboardProps) {
         className={`${paneVisibility("keyboard")} relative min-h-0 min-w-0 flex-col bg-base-300`}
       >
         <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-base-content/10 bg-base-200 px-3 sm:px-4">
-          <div className="min-w-0">
-            <p
-              className="truncate text-sm font-semibold"
-              title={`Layer ${selectedLayerIndex}: ${layerName}`}
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              aria-label={
+                layersCollapsed
+                  ? "Expand layout and layers panel"
+                  : "Collapse layout and layers panel"
+              }
+              title={
+                layersCollapsed
+                  ? "Expand layout and layers panel"
+                  : "Collapse layout and layers panel"
+              }
+              aria-controls="workspace-layers"
+              aria-expanded={!layersCollapsed}
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-base-content/10 bg-base-100 text-base-content/60 transition hover:bg-base-300 hover:text-base-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent lg:flex"
+              onClick={() => setLayersCollapsed((collapsed) => !collapsed)}
             >
-              Layer {selectedLayerIndex} · {layerName}
-            </p>
-            <p className="hidden truncate text-xs text-base-content/55 sm:block">
-              Select a key to edit its binding
-            </p>
+              {layersCollapsed ? (
+                <PanelLeftOpen className="size-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="size-4" aria-hidden="true" />
+              )}
+            </button>
+            <div className="min-w-0">
+              <p
+                className="truncate text-sm font-semibold"
+                title={`Layer ${selectedLayerIndex}: ${layerName}`}
+              >
+                Layer {selectedLayerIndex} · {layerName}
+              </p>
+              <p className="hidden truncate text-xs text-base-content/55 sm:block">
+                Select a key to edit its binding
+              </p>
+            </div>
           </div>
-          <select
-            aria-label="Keyboard zoom"
-            className="h-8 shrink-0 rounded-lg border border-base-content/15 bg-base-100 px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            value={keymapScale}
-            onChange={(e) => {
-              const value = deserializeLayoutZoom(e.target.value);
-              setKeymapScale(value);
-            }}
-          >
-            <option value="auto">Auto</option>
-            <option value={0.25}>25%</option>
-            <option value={0.5}>50%</option>
-            <option value={0.75}>75%</option>
-            <option value={1}>100%</option>
-            <option value={1.25}>125%</option>
-            <option value={1.5}>150%</option>
-            <option value={2}>200%</option>
-          </select>
+          <div className="flex shrink-0 items-center gap-2">
+            <select
+              aria-label="Keyboard zoom"
+              className="h-8 shrink-0 rounded-lg border border-base-content/15 bg-base-100 px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              value={keymapScale}
+              onChange={(e) => {
+                const value = deserializeLayoutZoom(e.target.value);
+                setKeymapScale(value);
+              }}
+            >
+              <option value="auto">Auto</option>
+              <option value={0.25}>25%</option>
+              <option value={0.5}>50%</option>
+              <option value={0.75}>75%</option>
+              <option value={1}>100%</option>
+              <option value={1.25}>125%</option>
+              <option value={1.5}>150%</option>
+              <option value={2}>200%</option>
+            </select>
+            <button
+              type="button"
+              aria-label={
+                bindingCollapsed
+                  ? "Expand binding inspector"
+                  : "Collapse binding inspector"
+              }
+              title={
+                bindingCollapsed
+                  ? "Expand binding inspector"
+                  : "Collapse binding inspector"
+              }
+              aria-controls="workspace-binding"
+              aria-expanded={!bindingCollapsed}
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-base-content/10 bg-base-100 text-base-content/60 transition hover:bg-base-300 hover:text-base-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent lg:flex"
+              onClick={() => setBindingCollapsed((collapsed) => !collapsed)}
+            >
+              {bindingCollapsed ? (
+                <PanelRightOpen className="size-4" aria-hidden="true" />
+              ) : (
+                <PanelRightClose className="size-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
         {/* This element must stay the direct parent of PhysicalLayout for Auto scaling. */}
         <div
@@ -691,7 +761,7 @@ export default function Keyboard({ onError }: KeyboardProps) {
       <aside
         id="workspace-binding"
         aria-label="Binding inspector"
-        className={`${paneVisibility("binding")} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-l`}
+        className={`${paneVisibility("binding", bindingCollapsed)} min-h-0 min-w-0 flex-col border-base-content/10 bg-base-200 lg:border-l`}
       >
         <BindingInspector
           layerIndex={selectedLayerIndex}
