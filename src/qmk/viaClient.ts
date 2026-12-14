@@ -209,6 +209,168 @@ export const packAltRepeatEntry = (values: readonly number[]): number[] => [
   values[3] ?? 0,
 ];
 
+// --- Lighting ------------------------------------------------------------
+// VIA custom-value channels encoded in the value id, as used by vial-gui:
+// backlight 0x09/0x0A, rgblight 0x80..0x83, VialRGB 0x40..0x42.
+
+const CMD_LIGHTING_GET_VALUE = 0x08;
+const CMD_LIGHTING_SET_VALUE = 0x07;
+const CMD_LIGHTING_SAVE = 0x09;
+
+export const LIGHTING_IDS = {
+  backlightBrightness: 0x09,
+  backlightEffect: 0x0a,
+  rgblightBrightness: 0x80,
+  rgblightEffect: 0x81,
+  rgblightEffectSpeed: 0x82,
+  rgblightColor: 0x83,
+  vialRgbInfo: 0x40,
+  vialRgbMode: 0x41,
+  vialRgbSupported: 0x42,
+} as const;
+
+export const buildLightingGet = (valueId: number, extra: readonly number[] = []) =>
+  buildReport([CMD_LIGHTING_GET_VALUE, valueId, ...extra]);
+
+export const buildLightingSet = (valueId: number, payload: readonly number[]) =>
+  buildReport([CMD_LIGHTING_SET_VALUE, valueId, ...payload]);
+
+export const buildLightingSave = () => buildReport([CMD_LIGHTING_SAVE]);
+
+export const parseLightingByte = (data: Uint8Array) => data[2] ?? 0;
+
+export const parseVialRgbInfo = (data: Uint8Array) => ({
+  version: (data[2] ?? 0) | ((data[3] ?? 0) << 8),
+  maxBrightness: data[4] ?? 0,
+});
+
+export const parseVialRgbMode = (data: Uint8Array) => ({
+  mode: (data[2] ?? 0) | ((data[3] ?? 0) << 8),
+  speed: data[4] ?? 0,
+  hue: data[5] ?? 0,
+  saturation: data[6] ?? 0,
+  value: data[7] ?? 0,
+});
+
+export const parseVialRgbSupported = (data: Uint8Array): number[] => {
+  const effects: number[] = [];
+  for (let i = 2; i + 1 < data.length; i += 2) {
+    const value = (data[i] ?? 0) | ((data[i + 1] ?? 0) << 8);
+    if (value === 0xffff) break;
+    effects.push(value);
+  }
+  return effects;
+};
+
+export const buildVialRgbSupported = (maxEffect: number) =>
+  buildLightingGet(LIGHTING_IDS.vialRgbSupported, [
+    maxEffect & 0xff,
+    (maxEffect >> 8) & 0xff,
+  ]);
+
+export const buildVialRgbSetMode = (
+  mode: number,
+  speed: number,
+  hue: number,
+  saturation: number,
+  value: number
+) =>
+  buildLightingSet(LIGHTING_IDS.vialRgbMode, [
+    (mode >> 8) & 0xff,
+    mode & 0xff,
+    speed,
+    hue,
+    saturation,
+    value,
+  ]);
+
+// --- Encoders --------------------------------------------------------------
+
+const VIAL_GET_ENCODER = 0x03;
+const VIAL_SET_ENCODER = 0x04;
+const CMD_GET_ENCODER = 0x14;
+const CMD_SET_ENCODER = 0x15;
+
+export const buildVialGetEncoder = (layer: number, index: number) =>
+  buildReport([VIAL_PREFIX, VIAL_GET_ENCODER, layer, index]);
+
+export const parseVialEncoder = (data: Uint8Array) => ({
+  cw: ((data[0] ?? 0) << 8) | (data[1] ?? 0),
+  ccw: ((data[2] ?? 0) << 8) | (data[3] ?? 0),
+});
+
+export const buildVialSetEncoder = (
+  layer: number,
+  index: number,
+  direction: number,
+  keycode: number
+) =>
+  buildReport([
+    VIAL_PREFIX,
+    VIAL_SET_ENCODER,
+    layer,
+    index,
+    direction,
+    (keycode >> 8) & 0xff,
+    keycode & 0xff,
+  ]);
+
+export const buildGetEncoder = (layer: number, index: number, direction: number) =>
+  buildReport([CMD_GET_ENCODER, layer, index, direction]);
+
+export const buildSetEncoder = (
+  layer: number,
+  index: number,
+  direction: number,
+  keycode: number
+) =>
+  buildReport([
+    CMD_SET_ENCODER,
+    layer,
+    index,
+    direction,
+    (keycode >> 8) & 0xff,
+    keycode & 0xff,
+  ]);
+
+// --- Vial layout definition fetch ------------------------------------------
+
+const VIAL_GET_SIZE = 0x01;
+const VIAL_GET_DEFINITION = 0x02;
+
+export const buildVialGetDefinitionSize = () =>
+  buildReport([VIAL_PREFIX, VIAL_GET_SIZE]);
+
+export const parseVialDefinitionSize = (data: Uint8Array) =>
+  (data[0] ?? 0) |
+  ((data[1] ?? 0) << 8) |
+  ((data[2] ?? 0) << 16) |
+  ((data[3] ?? 0) << 24);
+
+export const buildVialGetDefinitionBlock = (block: number) => {
+  const bytes = new Uint8Array(6);
+  bytes[0] = VIAL_PREFIX;
+  bytes[1] = VIAL_GET_DEFINITION;
+  new DataView(bytes.buffer).setUint32(2, block, true);
+  return buildReport([...bytes]);
+};
+
+// --- Macro buffer write ------------------------------------------------------
+
+const CMD_MACRO_SET_BUFFER = 0x0f;
+
+export const buildMacroSetBuffer = (
+  offset: number,
+  payload: Uint8Array
+) =>
+  buildReport([
+    CMD_MACRO_SET_BUFFER,
+    (offset >> 8) & 0xff,
+    offset & 0xff,
+    payload.length,
+    ...payload,
+  ]);
+
 export const toHex = (bytes: Iterable<number>) =>
   [...bytes].map((b) => b.toString(16).padStart(2, "0")).join(" ");
 
@@ -364,5 +526,30 @@ export class ViaClient {
 
   async getMacroBuffer(size: number) {
     return this.readBuffer(size, buildMacroGetBuffer);
+  }
+
+  async setMacroBuffer(data: Uint8Array) {
+    for (let offset = 0; offset < data.length; offset += BUFFER_CHUNK_SIZE) {
+      const chunk = data.slice(offset, offset + BUFFER_CHUNK_SIZE);
+      await this.request(buildMacroSetBuffer(offset, chunk));
+    }
+  }
+
+  /** Fetches the still-compressed Vial layout definition payload. */
+  async getDefinitionCompressed(): Promise<Uint8Array> {
+    const sizeData = await this.request(buildVialGetDefinitionSize());
+    const totalSize = parseVialDefinitionSize(sizeData) >>> 0;
+    if (totalSize === 0) return new Uint8Array(0);
+    const out = new Uint8Array(totalSize);
+    let position = 0;
+    let block = 0;
+    while (position < totalSize) {
+      const data = await this.request(buildVialGetDefinitionBlock(block));
+      const chunk = data.slice(0, Math.min(32, totalSize - position));
+      out.set(chunk, position);
+      position += chunk.length;
+      block++;
+    }
+    return out;
   }
 }
