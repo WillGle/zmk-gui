@@ -1,22 +1,24 @@
-# Repository instructions
+# Working in this repo
 
-Read [docs/README.md](docs/README.md), the
-[documentation protocol](docs/PROTOCOL.md) and the
-[backlog](docs/backlog/README.md) before making changes.
+Before you change anything, read [docs/README.md](docs/README.md), the
+[documentation rules](docs/protocol.md), and the
+[backlog](docs/backlog.md).
 
-- Make minimal changes, match existing style and preserve unrelated work.
-  Avoid speculative abstractions, dependencies and unsolicited additions.
-- Preserve comments, documentation, LICENSE, NOTICE and upstream attribution.
-- Follow the documentation protocol: identify the backlog item, record source
-  changes in an execution note and link it from `docs/SRS/srs.log`. Keep the
-  backlog current; preserve historical notes. Documentation does not authorize
-  implementation or device writes.
-- Run cheap existing checks appropriate to the change. Do not add maintained
-  tests unless asked. State what was verified and what remains unverified.
-- For audits, report a flat list ranked by severity, with reproduction, bounded
-  remediation and acceptance. Report unrelated defects without fixing them.
-- Keep explanations short and direct. Comments explain why. Ask when missing
-  information changes the scope; state routine assumptions and proceed.
+- Make small changes. Match the style. Do not add abstractions,
+  dependencies, or features nobody asked for.
+- Keep comments, LICENSE, NOTICE, and upstream attribution.
+- Follow the protocol: get a backlog item ID, start an execution note
+  in [docs/history.md](docs/history.md) before source edits, add a
+  ledger line, and keep the backlog current. Keep old history sections
+  unchanged. Docs alone never authorize code changes or device writes.
+- Run cheap checks that fit the change. Do not add maintained tests
+  unless asked. Say what you checked and what you did not check.
+- For audits, give a flat list, worst first, with how to reproduce each
+  fault, a bounded fix, and an acceptance test. Report other defects;
+  do not fix them without asking.
+- Keep explanations short and direct. Comments explain why.
+- If missing information would change the scope, ask. Otherwise state
+  your assumption and continue.
 
-Firmware belongs in the separate `zmk-curve-e` repository. Preserve existing
-Studio transport and explicit Save semantics unless a task changes that scope.
+Firmware lives in the separate `zmk-curve-e` repo. Keep the Studio
+transports and explicit Save unless a task says to change them.

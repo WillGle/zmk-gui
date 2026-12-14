@@ -1,16 +1,17 @@
 # Curve E Keymap Editor
 
-Web keymap editor based on ZMK Studio (Apache-2.0), primarily used with Curve E.
-Other keyboards can also use it when their firmware supports a compatible ZMK
-Studio protocol and an available browser USB/BLE transport. Layouts, layers and
-bindings come from the connected firmware; the editor is not restricted to Curve E.
-Connect through the existing Studio USB/BLE transports in a supported browser.
-Desktop packaging and upstream release automation are not included.
+A web keymap editor based on ZMK Studio (Apache-2.0). It is made mainly
+for Curve E. Other keyboards work too, if the firmware speaks the ZMK
+Studio protocol and the browser supports USB or BLE.
 
-Local fork setup and scope: [FORK.md](FORK.md).
+The keyboard firmware gives the layout, layers, and bindings. Edits
+apply at once; press **Save** to keep them.
 
-Vercel hosting setup: [FORK.md — Vercel hosting](FORK.md#vercel-hosting).
+## Start
 
-Documentation: [docs/README.md](docs/README.md).
+- Run it here: [Getting started](docs/getting-started.md)
+- All documentation: [docs/README.md](docs/README.md)
+- Current work: [docs/backlog.md](docs/backlog.md)
+- Fork, hosting, and CI facts: [FORK.md](FORK.md)
 
-Current work and UI findings: [backlog](docs/backlog/README.md).
+This repo is web only. There is no desktop download.
