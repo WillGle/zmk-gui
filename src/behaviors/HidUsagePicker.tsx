@@ -196,7 +196,7 @@ export const HidUsagePicker = ({
           </div>
         )}
 
-        <div className="grid max-h-72 grid-cols-4 gap-1.5 overflow-y-auto rounded-xl border border-base-content/10 bg-base-200/60 p-2 lg:grid-cols-5">
+        <div className="grid max-h-72 grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-1.5 overflow-y-auto rounded-xl border border-base-content/10 bg-base-200/60 p-2">
           {activeUsages.length === 0 ? (
             <p className="col-span-full py-6 text-center text-sm text-base-content/55">
               No keys match “{query.trim()}”.
