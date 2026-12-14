@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Cable, Unplug } from "lucide-react";
 
 import { ThemePicker } from "../theme/ThemePicker";
@@ -68,6 +68,7 @@ import {
   type ParsedDefinition,
 } from "./layoutDefinition";
 import { decompressLzmaAloneToString } from "./lzmaDecoder";
+import { takePendingQmkConnection } from "./pendingDevice";
 
 // Unified VIA/Vial editor page: one WebHID transport, VIA basics for any
 // VIA-compatible board, Vial dynamic entries (tap dance, combos, key
@@ -365,6 +366,81 @@ export const QmkProbePage = () => {
     return parsed;
   };
 
+  const initializeClient = async (client: ViaClient) => {
+  // Detection: VIA protocol version, then optional Vial identity.
+  let viaProtocol = 0;
+  let vial: VialKeyboardId | null = null;
+  let detectedLayerCount: number | null = null;
+  try {
+    const data = await client.request(buildGetProtocolVersion());
+    const v = parseProtocolVersion(data);
+    viaProtocol = (v.major << 8) | v.minor;
+  } catch {
+    // Keep connecting; individual reads will surface errors.
+  }
+  vial = await client.getVialInfo();
+  try {
+    const data = await client.request(buildGetLayerCount());
+    detectedLayerCount = parseLayerCount(data);
+    if (detectedLayerCount > 0) setKeymapLayerCount(detectedLayerCount);
+  } catch {
+    // Layer count is advisory for the keymap tab.
+  }
+  setInfo({ viaProtocol, vial, layerCount: detectedLayerCount });
+
+  if (vial && vial.vialProtocol >= 4) {
+    try {
+      const dynamicCounts = await client.getDynamicCounts();
+      setCounts(dynamicCounts);
+      const [tapDance, combos, overrides, altRepeats] = await Promise.all([
+        Promise.all(
+          Array.from({ length: dynamicCounts.tapDance }, (_, i) =>
+            client
+              .getDynamicEntry(DYNAMIC_OP.tapDanceGet, i)
+              .then(parseFiveU16Entry)
+              .catch(() => [0, 0, 0, 0, 0])
+          )
+        ),
+        Promise.all(
+          Array.from({ length: dynamicCounts.combo }, (_, i) =>
+            client
+              .getDynamicEntry(DYNAMIC_OP.comboGet, i)
+              .then(parseFiveU16Entry)
+              .catch(() => [0, 0, 0, 0, 0])
+          )
+        ),
+        Promise.all(
+          Array.from({ length: dynamicCounts.keyOverride }, (_, i) =>
+            client
+              .getDynamicEntry(DYNAMIC_OP.keyOverrideGet, i)
+              .then(parseKeyOverrideEntry)
+              .catch(() => [0, 0, 0, 0, 0, 0, 0])
+          )
+        ),
+        Promise.all(
+          Array.from({ length: dynamicCounts.altRepeat }, (_, i) =>
+            client
+              .getDynamicEntry(DYNAMIC_OP.altRepeatGet, i)
+              .then(parseAltRepeatEntry)
+              .catch(() => [0, 0, 0, 0])
+          )
+        ),
+      ]);
+      setTapDanceEntries(tapDance);
+      setComboEntries(combos);
+      setKeyOverrideEntries(overrides);
+      setAltRepeatEntries(altRepeats);
+    } catch {
+      // Dynamic entries are optional; the VIA basics still work.
+    }
+    try {
+      await fetchDefinition(client);
+    } catch {
+      // Definition fetch is best-effort; matrix entry remains.
+    }
+  }
+  };
+
   const connect = async () => {
     setError(undefined);
     const hid = getWebHid();
@@ -379,78 +455,7 @@ export const QmkProbePage = () => {
       clientRef.current = client;
       setDevice(selected);
 
-      // Detection: VIA protocol version, then optional Vial identity.
-      let viaProtocol = 0;
-      let vial: VialKeyboardId | null = null;
-      let detectedLayerCount: number | null = null;
-      try {
-        const data = await client.request(buildGetProtocolVersion());
-        const v = parseProtocolVersion(data);
-        viaProtocol = (v.major << 8) | v.minor;
-      } catch {
-        // Keep connecting; individual reads will surface errors.
-      }
-      vial = await client.getVialInfo();
-      try {
-        const data = await client.request(buildGetLayerCount());
-        detectedLayerCount = parseLayerCount(data);
-        if (detectedLayerCount > 0) setKeymapLayerCount(detectedLayerCount);
-      } catch {
-        // Layer count is advisory for the keymap tab.
-      }
-      setInfo({ viaProtocol, vial, layerCount: detectedLayerCount });
-
-      if (vial && vial.vialProtocol >= 4) {
-        try {
-          const dynamicCounts = await client.getDynamicCounts();
-          setCounts(dynamicCounts);
-          const [tapDance, combos, overrides, altRepeats] = await Promise.all([
-            Promise.all(
-              Array.from({ length: dynamicCounts.tapDance }, (_, i) =>
-                client
-                  .getDynamicEntry(DYNAMIC_OP.tapDanceGet, i)
-                  .then(parseFiveU16Entry)
-                  .catch(() => [0, 0, 0, 0, 0])
-              )
-            ),
-            Promise.all(
-              Array.from({ length: dynamicCounts.combo }, (_, i) =>
-                client
-                  .getDynamicEntry(DYNAMIC_OP.comboGet, i)
-                  .then(parseFiveU16Entry)
-                  .catch(() => [0, 0, 0, 0, 0])
-              )
-            ),
-            Promise.all(
-              Array.from({ length: dynamicCounts.keyOverride }, (_, i) =>
-                client
-                  .getDynamicEntry(DYNAMIC_OP.keyOverrideGet, i)
-                  .then(parseKeyOverrideEntry)
-                  .catch(() => [0, 0, 0, 0, 0, 0, 0])
-              )
-            ),
-            Promise.all(
-              Array.from({ length: dynamicCounts.altRepeat }, (_, i) =>
-                client
-                  .getDynamicEntry(DYNAMIC_OP.altRepeatGet, i)
-                  .then(parseAltRepeatEntry)
-                  .catch(() => [0, 0, 0, 0])
-              )
-            ),
-          ]);
-          setTapDanceEntries(tapDance);
-          setComboEntries(combos);
-          setKeyOverrideEntries(overrides);
-          setAltRepeatEntries(altRepeats);
-        } catch {
-          // Dynamic entries are optional; the VIA basics still work.
-        }
-        try {
-          await fetchDefinition(client);
-        } catch {
-          // Definition fetch is best-effort; matrix entry remains.
-        }
-      }
+      await initializeClient(client);
     } catch (err) {
       setError(
         err instanceof Error
@@ -459,6 +464,17 @@ export const QmkProbePage = () => {
       );
     }
   };
+
+  useEffect(() => {
+    const pending = takePendingQmkConnection();
+    if (!pending) return;
+    clientRef.current = pending.client;
+    setDevice(pending.device);
+    void initializeClient(pending.client).catch((err: unknown) =>
+      setError(err instanceof Error ? err.message : "Failed to initialize device.")
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const disconnect = async () => {
     await clientRef.current?.disconnect();
