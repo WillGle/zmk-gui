@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import {
   Bluetooth,
   Cable,
+  Check,
   ChevronRight,
+  Info,
   Keyboard,
   Loader2,
+  Search,
   ShieldCheck,
   Usb,
 } from "lucide-react";
@@ -14,6 +17,12 @@ import { UserCancelledError } from "@zmkfirmware/zmk-studio-ts-client/transport/
 import { AppFooter } from "./AppFooter";
 import { ExternalLink } from "./misc/ExternalLink";
 import { ThemePicker } from "./theme/ThemePicker";
+import {
+  probeWebHidVia,
+  probeZmkSerial,
+  type DetectionResult,
+} from "./landing/deviceDetection";
+import { stashPendingQmkConnection } from "./qmk/pendingDevice";
 
 export type TransportFactory = {
   label: string;
@@ -133,6 +142,115 @@ function TransportChoices({
         the editor opens.
       </p>
     </div>
+  );
+}
+
+function DeviceDetectionPanel() {
+  const [running, setRunning] = useState(false);
+  const [results, setResults] = useState<DetectionResult[]>([]);
+
+  const runDetection = async () => {
+    if (running) return;
+    setRunning(true);
+    setResults([]);
+    try {
+      const hidResult = await probeWebHidVia();
+      setResults([hidResult]);
+      const serialResult = await probeZmkSerial();
+      setResults([hidResult, serialResult]);
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const openQmkEditor = (result: DetectionResult) => {
+    if (result.client && result.device) {
+      stashPendingQmkConnection({
+        client: result.client,
+        device: result.device,
+      });
+    }
+    window.location.hash = "#/qmk-probe";
+  };
+
+  const isSuccess = (kind: DetectionResult["kind"]) =>
+    kind === "via" || kind === "vial" || kind === "zmk";
+
+  return (
+    <section
+      aria-label="Detect keyboard"
+      className="mt-4 rounded-2xl border border-base-content/10 bg-base-100 p-4 shadow-xl sm:p-5"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold">Detect my keyboard</h2>
+          <p className="mt-1 text-sm leading-6 text-base-content/65">
+            Plug in a board and let this page identify it — VIA, Vial, or
+            ZMK Studio — then open the right editor for it.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={running}
+          onClick={() => void runDetection()}
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-content transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {running ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Search className="size-4" aria-hidden="true" />
+          )}
+          {running ? "Detecting…" : "Detect keyboard"}
+        </button>
+      </div>
+
+      {results.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-2">
+          {results.map((result, index) => (
+            <li
+              key={`${result.kind}-${index}`}
+              className="flex items-start gap-3 rounded-xl border border-base-content/10 bg-base-200/60 p-3"
+            >
+              <span
+                className={`flex size-8 shrink-0 items-center justify-center rounded-lg shadow-sm ${
+                  isSuccess(result.kind)
+                    ? "bg-primary/15 text-primary"
+                    : "bg-base-100 text-base-content/50"
+                }`}
+              >
+                {isSuccess(result.kind) ? (
+                  <Check className="size-4" aria-hidden="true" />
+                ) : (
+                  <Info className="size-4" aria-hidden="true" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">
+                  {result.title}
+                </span>
+                <span className="mt-0.5 block text-sm leading-5 text-base-content/65 [overflow-wrap:anywhere]">
+                  {result.detail}
+                </span>
+              </span>
+              {(result.kind === "via" || result.kind === "vial") && (
+                <button
+                  type="button"
+                  onClick={() => openQmkEditor(result)}
+                  className="inline-flex h-9 shrink-0 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-content transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  Open editor
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <p className="mt-3 text-xs leading-5 text-base-content/55">
+        Bluetooth keyboards are not probed automatically — use the
+        Bluetooth connection above for those.
+      </p>
+    </section>
   );
 }
 
@@ -256,6 +374,8 @@ export const ConnectScreen = ({
               <BrowserSupport />
             )}
           </section>
+
+          <DeviceDetectionPanel />
 
           <p className="mt-4 text-center text-xs leading-5 text-base-content/60">
             No editing happens offline. A connected keyboard is always required.

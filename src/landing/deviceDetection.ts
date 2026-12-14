@@ -27,6 +27,7 @@ export interface DetectionResult {
   detail: string;
   /** Connected VIA/Vial client, kept open for handoff to the editor. */
   client?: ViaClient;
+  device?: import("../qmk/viaClient").HidDeviceLike;
 }
 
 export const classifyViaDevice = (
@@ -77,6 +78,7 @@ export const probeWebHidVia = async (): Promise<DetectionResult> => {
           ? `${selected.productName ?? "Device"} — Vial protocol ${vial.vialProtocol}, VIA 0x${viaProtocol.toString(16).padStart(4, "0")}, keyboard ${vial.keyboardIdHex}.`
           : `${selected.productName ?? "Device"} — VIA protocol 0x${viaProtocol.toString(16).padStart(4, "0")} (no Vial extensions).`,
       client,
+      device: selected,
     };
   } catch (error) {
     await client?.disconnect().catch(() => undefined);
