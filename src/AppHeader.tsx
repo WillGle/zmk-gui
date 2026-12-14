@@ -210,6 +210,15 @@ export const AppHeader = ({
         </div>
       </div>
 
+      <a
+        href="#/keytest"
+        title="Open keyboard test page"
+        className="hidden h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-base-content/70 transition hover:bg-base-200 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent lg:inline-flex"
+      >
+        <Keyboard className="size-4" aria-hidden="true" />
+        Keytest
+      </a>
+
       <MenuTrigger>
         <Button
           className="flex min-w-0 max-w-[11rem] items-center gap-1.5 rounded-lg border border-base-content/10 bg-base-200 px-2.5 py-1.5 text-sm transition hover:bg-base-300 rac-disabled:opacity-50 rac-focus-visible:outline rac-focus-visible:outline-2 rac-focus-visible:outline-accent"

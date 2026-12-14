@@ -256,6 +256,16 @@ export const ConnectScreen = ({
           <p className="mt-4 text-center text-xs leading-5 text-base-content/60">
             No editing happens offline. A connected keyboard is always required.
           </p>
+          <p className="mt-2 text-center text-sm text-base-content/70">
+            Just want to check your keys?{" "}
+            <a
+              href="#/keytest"
+              className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Open Keytest
+            </a>{" "}
+            — no device connection needed.
+          </p>
         </div>
       </main>
       <AppFooter

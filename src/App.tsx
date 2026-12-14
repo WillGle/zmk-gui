@@ -20,6 +20,7 @@ import { LockScreen } from "./LockScreen";
 import { AboutModal } from "./AboutModal";
 import { LicenseNoticeModal } from "./misc/LicenseNoticeModal";
 import { ErrorToast } from "./misc/Toast";
+import { KeyTestPage } from "./keytest/KeyTestPage";
 
 const TRANSPORTS: TransportFactory[] = [
   ...(navigator.serial
@@ -89,6 +90,13 @@ function App() {
   const [showLicenseNotice, setShowLicenseNotice] = useState(false);
   const [lockState, setLockState] = useState(LockState.ZMK_STUDIO_CORE_LOCK_STATE_LOCKED);
   const [lockStateKnown, setLockStateKnown] = useState(false);
+  const [hash, setHash] = useState(() => window.location.hash);
+
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   const updateConnection = useCallback((next: ConnectionState) => {
     const connectionChanged = next.conn !== connectionRef.current.conn;
@@ -244,6 +252,10 @@ function App() {
 
   const showAboutModal = () => setShowAbout(true);
   const showLicenseModal = () => setShowLicenseNotice(true);
+
+  if (hash === "#/keytest") {
+    return <KeyTestPage />;
+  }
 
   return (
     <ConnectionContext.Provider value={conn}>
