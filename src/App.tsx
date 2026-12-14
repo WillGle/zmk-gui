@@ -3,7 +3,7 @@ import { create_rpc_connection } from "@zmkfirmware/zmk-studio-ts-client";
 import { call_rpc, register_rpc_connection } from "./rpc/logging";
 import type { Notification } from "@zmkfirmware/zmk-studio-ts-client/studio";
 import { ConnectionState, ConnectionContext } from "./rpc/ConnectionContext";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import {
   ConnectScreen,
   type TransportFactory,
@@ -11,16 +11,28 @@ import {
 import type { RpcTransport } from "@zmkfirmware/zmk-studio-ts-client/transport/index";
 import { connect as gatt_connect } from "@zmkfirmware/zmk-studio-ts-client/transport/gatt";
 import { connect as serial_connect } from "@zmkfirmware/zmk-studio-ts-client/transport/serial";
-import Keyboard from "./keyboard/Keyboard";
 import { DoCallback, UndoRedoContext, useUndoRedo } from "./undoRedo";
 import { publish, useSub } from "./usePubSub";
 import { LockState } from "@zmkfirmware/zmk-studio-ts-client/core";
 import { LockStateContext } from "./rpc/LockStateContext";
 import { LockScreen } from "./LockScreen";
-import { AboutModal } from "./AboutModal";
-import { LicenseNoticeModal } from "./misc/LicenseNoticeModal";
 import { ErrorToast } from "./misc/Toast";
-import { KeyTestPage } from "./keytest/KeyTestPage";
+
+// Split the editor, keytest page, and modals out of the entry chunk: the
+// connect screen needs none of them, and each was parse/download cost on
+// every cold load (see PERFORMANCE.md).
+const Keyboard = lazy(() => import("./keyboard/Keyboard"));
+const KeyTestPage = lazy(() =>
+  import("./keytest/KeyTestPage").then((m) => ({ default: m.KeyTestPage }))
+);
+const AboutModal = lazy(() =>
+  import("./AboutModal").then((m) => ({ default: m.AboutModal }))
+);
+const LicenseNoticeModal = lazy(() =>
+  import("./misc/LicenseNoticeModal").then((m) => ({
+    default: m.LicenseNoticeModal,
+  }))
+);
 
 const TRANSPORTS: TransportFactory[] = [
   ...(navigator.serial
@@ -254,15 +266,30 @@ function App() {
   const showLicenseModal = () => setShowLicenseNotice(true);
 
   if (hash === "#/keytest") {
-    return <KeyTestPage />;
+    return (
+      <Suspense fallback={null}>
+        <KeyTestPage />
+      </Suspense>
+    );
   }
 
   return (
     <ConnectionContext.Provider value={conn}>
       <LockStateContext.Provider value={lockState}>
         <UndoRedoContext.Provider value={runMutation}>
-          <AboutModal open={showAbout} onClose={() => setShowAbout(false)} />
-          <LicenseNoticeModal open={showLicenseNotice} onClose={() => setShowLicenseNotice(false)} />
+          {showAbout && (
+            <Suspense fallback={null}>
+              <AboutModal open onClose={() => setShowAbout(false)} />
+            </Suspense>
+          )}
+          {showLicenseNotice && (
+            <Suspense fallback={null}>
+              <LicenseNoticeModal
+                open
+                onClose={() => setShowLicenseNotice(false)}
+              />
+            </Suspense>
+          )}
 
           {!conn.conn ? (
             <ConnectScreen
@@ -303,7 +330,9 @@ function App() {
                 disabled={pending > 0}
                 className="flex min-h-0 min-w-0 flex-col border-0 p-0 m-0"
               >
-                <Keyboard onError={handleKeyboardError} />
+                <Suspense fallback={null}>
+                  <Keyboard onError={handleKeyboardError} />
+                </Suspense>
               </fieldset>
             </div>
           )}
