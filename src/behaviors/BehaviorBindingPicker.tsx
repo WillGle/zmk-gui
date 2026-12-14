@@ -124,8 +124,14 @@ export const BehaviorBindingPicker = ({
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-col gap-1.5">
+    <div
+      className={`flex min-w-0 flex-col gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-4 ${
+        hasParameters
+          ? "lg:grid-cols-[minmax(0,1fr)_22rem]"
+          : "lg:grid-cols-[minmax(0,1fr)]"
+      }`}
+    >
+      <div className="flex flex-col gap-1.5 lg:col-start-1 lg:row-start-1 lg:min-w-0">
         <label htmlFor={searchId} className="text-sm font-medium">
           Binding type
         </label>
@@ -157,7 +163,7 @@ export const BehaviorBindingPicker = ({
       <div
         role="group"
         aria-label="Binding types"
-        className="max-h-64 min-h-12 overflow-y-auto rounded-xl border border-base-content/10 bg-base-100 p-1.5"
+        className="max-h-64 min-h-12 overflow-y-auto rounded-xl border border-base-content/10 bg-base-100 p-1.5 lg:col-start-1 lg:row-start-2 lg:min-h-0 lg:max-h-none"
       >
         {filteredCount === 0 ? (
           <p className="px-2 py-4 text-center text-sm text-base-content/55">
@@ -206,7 +212,7 @@ export const BehaviorBindingPicker = ({
       {metadata && hasParameters && (
         <section
           aria-label="Binding parameters"
-          className="min-w-0 rounded-xl border border-base-content/10 bg-base-100 p-3"
+          className="min-w-0 rounded-xl border border-base-content/10 bg-base-100 p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto"
         >
           <h4 className="text-xs font-semibold uppercase tracking-wide text-base-content/55">
             Parameters

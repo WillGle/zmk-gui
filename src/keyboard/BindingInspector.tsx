@@ -87,26 +87,37 @@ export const BindingInspector = ({
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 [overflow-wrap:anywhere]">
-        <section
-          aria-label="Current binding"
-          className="rounded-xl border border-base-content/10 bg-base-100 p-3"
-        >
-          <p className="text-xs font-semibold uppercase tracking-wide text-base-content/50">
-            Current binding
-          </p>
-          <p className="mt-1 font-semibold">
-            {summary?.title ?? "Loading binding…"}
-          </p>
-          {summary?.detail && (
-            <p className="mt-0.5 text-sm text-base-content/65">
-              {summary.detail}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-4 [overflow-wrap:anywhere] lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+        <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto lg:pb-1 lg:pr-1">
+          <section
+            aria-label="Current binding"
+            className="rounded-xl border border-base-content/10 bg-base-100 p-3"
+          >
+            <p className="text-xs font-semibold uppercase tracking-wide text-base-content/50">
+              Current binding
             </p>
-          )}
-        </section>
+            <p className="mt-1 font-semibold">
+              {summary?.title ?? "Loading binding…"}
+            </p>
+            {summary?.detail && (
+              <p className="mt-0.5 text-sm text-base-content/65">
+                {summary.detail}
+              </p>
+            )}
+          </section>
 
-        <section aria-label="Change binding" className="mt-5">
-          <div className="mb-3 flex items-baseline justify-between gap-2">
+          <p className="flex items-start gap-2 border-t border-base-content/10 pt-4 text-xs leading-5 text-base-content/55">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            Changes apply temporarily on the device. Save keeps them. Discard
+            restores the last saved keymap.
+          </p>
+        </div>
+
+        <section
+          aria-label="Change binding"
+          className="flex min-h-0 min-w-0 flex-col"
+        >
+          <div className="mb-3 flex shrink-0 items-baseline justify-between gap-2">
             <h3 className="text-sm font-semibold">Change binding</h3>
             <span className="text-xs text-base-content/55">Live on device</span>
           </div>
@@ -124,12 +135,6 @@ export const BindingInspector = ({
             </p>
           )}
         </section>
-
-        <p className="mt-5 flex items-start gap-2 border-t border-base-content/10 pt-4 text-xs leading-5 text-base-content/55">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          Changes apply temporarily on the device. Save keeps them. Discard
-          restores the last saved keymap.
-        </p>
       </div>
     </div>
   );
