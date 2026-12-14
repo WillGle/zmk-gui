@@ -921,14 +921,6 @@ export default function Keyboard({ onError }: KeyboardProps) {
               onPhysicalLayoutClicked={doSelectPhysicalLayout}
             />
           </div>
-          <KeymapFileSection
-            disabled={fileAction !== "idle"}
-            status={fileStatus}
-            onExport={exportKeymap}
-            onImportFile={(file) => {
-              void importFile(file);
-            }}
-          />
           <LayerPicker
             layers={keymap.layers}
             selectedLayerIndex={selectedLayerIndex}
@@ -1010,6 +1002,14 @@ export default function Keyboard({ onError }: KeyboardProps) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <KeymapFileSection
+              disabled={fileAction !== "idle"}
+              status={fileStatus}
+              onExport={exportKeymap}
+              onImportFile={(file) => {
+                void importFile(file);
+              }}
+            />
             <select
               aria-label="Keyboard zoom"
               className="h-8 shrink-0 rounded-lg border border-base-content/15 bg-base-100 px-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
