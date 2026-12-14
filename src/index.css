@@ -5,8 +5,10 @@
 @layer base {
   @font-face {
     font-family: "Inter";
-    src: url("/Inter.woff2") format("woff2");
-    font-display: fallback;
+    /* Bundled (hashed) rather than public/ so it gets immutable caching
+       and is no longer re-downloaded on every warm load. */
+    src: url("./assets/Inter.woff2") format("woff2");
+    font-display: optional;
   }
 }
 
