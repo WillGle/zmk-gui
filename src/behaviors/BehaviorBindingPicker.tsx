@@ -127,7 +127,7 @@ export const BehaviorBindingPicker = ({
     <div
       className={`flex min-w-0 flex-col gap-3 lg:grid lg:min-h-0 lg:flex-1 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-4 ${
         hasParameters
-          ? "lg:grid-cols-[minmax(0,1fr)_22rem]"
+          ? "lg:grid-cols-[minmax(0,1fr)_26rem]"
           : "lg:grid-cols-[minmax(0,1fr)]"
       }`}
     >
@@ -177,7 +177,7 @@ export const BehaviorBindingPicker = ({
                 <p className="px-1 pb-0.5 pt-2 text-[11px] font-semibold uppercase tracking-wide text-base-content/50">
                   {group.label}
                 </p>
-                <div className="grid grid-cols-2 gap-1.5 min-[1500px]:grid-cols-3">
+                <div className="grid grid-cols-2 gap-1.5">
                   {group.behaviors.map((behavior) => {
                     const current = behavior.id === behaviorId;
                     return (
