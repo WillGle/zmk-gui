@@ -7,6 +7,8 @@ import type { GetBehaviorDetailsResponse } from "@zmkfirmware/zmk-studio-ts-clie
 
 import { PhysicalLayout as PhysicalLayoutComp } from "./PhysicalLayout";
 import { HidUsageLabel } from "./HidUsageLabel";
+import { fitTextFontSize } from "./fitText";
+import { hid_usage_get_binding_labels } from "../hid-usages";
 import { summarizeBinding } from "./bindingSummary";
 
 type BehaviorMap = Record<number, GetBehaviorDetailsResponse>;
@@ -55,11 +57,27 @@ export const Keymap = ({
 
     const binding = activeLayer.bindings[i];
     const summary = summarizeBinding(binding, behaviors, layers);
+    // Size the detail text to wrap by whole words within this key (at most
+    // three lines) instead of breaking words apart or truncating them.
+    const keyPixelWidth = (k.width / 100.0) * 48;
+    const detailFontSize = (text: string) =>
+      fitTextFontSize(text, keyPixelWidth, 3, 10, 5.5);
     const detail =
       summary.group === "keys" ? (
-        <HidUsageLabel hid_usage={binding.param1} />
+        <HidUsageLabel
+          hid_usage={binding.param1}
+          fontSize={detailFontSize(
+            hid_usage_get_binding_labels(binding.param1).short ?? ""
+          )}
+        />
       ) : summary.detail ? (
-        <span className="line-clamp-2 break-all text-[10px] leading-[12px]">
+        <span
+          className="break-words"
+          style={{
+            fontSize: `${detailFontSize(summary.detail)}px`,
+            lineHeight: 1.15,
+          }}
+        >
           {summary.detail}
         </span>
       ) : undefined;
